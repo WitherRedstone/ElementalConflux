@@ -1,0 +1,19 @@
+{
+  "values": [
+    "elemental_conflux:pyro",
+    "elemental_conflux:hydro",
+    "elemental_conflux:anemo",
+    "elemental_conflux:electro",
+    "elemental_conflux:dendro",
+    "elemental_conflux:cryo",
+    "elemental_conflux:geo",
+    "elemental_conflux:bloom_explosion",
+    "elemental_conflux:hyperbloom_explosion",
+    "elemental_conflux:burgeon_explosion",
+    "elemental_conflux:lunar_charged",
+    "elemental_conflux:lunar_bloom",
+    "elemental_conflux:lunar_crystallize",
+    "elemental_conflux:stellar_swirl",
+    "elemental_conflux:stellar_conduct"
+  ]
+}

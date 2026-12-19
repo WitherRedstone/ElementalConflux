@@ -1,0 +1,40 @@
+
+modLoader="javafml" #必填
+
+loaderVersion="${loader_version_range}" #必填
+
+license="${mod_license}"
+
+[[mods]] #必填
+
+modId="${mod_id}" #必填
+
+version="${mod_version}" #必填
+
+displayName="${mod_name}" #必填
+
+authors="ChinaEX123"
+
+description='''
+Added Elemental Reaction and related mechanics.
+'''
+
+[[mixins]]
+config="${mod_id}.mixins.json"
+
+#[[accessTransformers]]
+#file="META-INF/accesstransformer.cfg"
+
+[[dependencies.${mod_id}]] #可选
+    modId="neoforge" #必填
+    type="required" #必填
+    versionRange="[${neo_version},)" #必填
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
