@@ -1,6 +1,9 @@
 package com.chinaex123.elemental_conflux.common.entity;
 
 import com.chinaex123.elemental_conflux.api.ElementColors;
+import com.chinaex123.elemental_conflux.common.reaction.ElementReaction;
+import com.chinaex123.elemental_conflux.common.reaction.DendroCoreExplosionType;
+import net.minecraft.world.entity.LivingEntity;
 import com.chinaex123.elemental_conflux.common.init.ModEntities;
 
 import net.minecraft.nbt.CompoundTag;
@@ -17,13 +20,40 @@ public final class DendroCoreExplosionEntity extends Entity {
             SynchedEntityData.defineId(DendroCoreExplosionEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Float> DATA_RADIUS =
             SynchedEntityData.defineId(DendroCoreExplosionEntity.class, EntityDataSerializers.FLOAT);
-    private static final int LIFETIME_TICKS = 12;
+    private static final EntityDataAccessor<Integer> EFFECT =
+            SynchedEntityData.defineId(DendroCoreExplosionEntity.class, EntityDataSerializers.INT);
+    public static final int LIFETIME_TICKS = 16;
+
+    public static void flash(LivingEntity target, ElementReaction reaction, int tint) {
+        if (!(target.level() instanceof ServerLevel level)) return;
+        float scale = Math.clamp(target.getBbWidth() + 0.4F, 0.75F, 1.65F);
+        var effect = new DendroCoreExplosionEntity(level, target.getX(),
+                target.getY() + target.getBbHeight() * 0.48, target.getZ(), scale, tint);
+        effect.entityData.set(EFFECT, reaction.ordinal());
+        level.addFreshEntity(effect);
+    }
+
+    public static void burst(ServerLevel level, double x, double y, double z, DendroCoreExplosionType type) {
+        var effect = new DendroCoreExplosionEntity(level, x, y, z, (float) type.getExplosionRadius(), type.getColor());
+        effect.entityData.set(EFFECT, -1 - type.getReaction().ordinal());
+        level.addFreshEntity(effect);
+    }
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        return distance < 64 * 64;
+    }
+
+    public int effectId() {
+        return entityData.get(EFFECT);
+    }
 
     private int age;
 
     public DendroCoreExplosionEntity(EntityType<? extends DendroCoreExplosionEntity> entityType, Level level) {
         super(entityType, level);
         this.noPhysics = true;
+        this.noCulling = true;
     }
 
     public DendroCoreExplosionEntity(Level level, double x, double y, double z, float radius, int color) {
@@ -37,6 +67,7 @@ public final class DendroCoreExplosionEntity extends Entity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_COLOR, ElementColors.DENDRO);
         builder.define(DATA_RADIUS, 2.5F);
+        builder.define(EFFECT, -1 - ElementReaction.BLOOM.ordinal());
     }
 
     public int getColor() {

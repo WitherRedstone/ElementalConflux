@@ -38,15 +38,15 @@ public enum DendroCoreExplosionType {
     }
 
     public Element getElement() {
-        return switch (this) {
-            case BLOOM -> Elements.dendro();
-            case HYPERBLOOM -> Elements.electro();
-            case BURGEON -> Elements.pyro();
-        };
+        return Elements.dendro();
     }
 
     public int getColor() {
-        return ElementColors.get(getElement());
+        return ElementColors.get(switch (this) {
+            case BLOOM -> Elements.dendro();
+            case HYPERBLOOM -> Elements.electro();
+            case BURGEON -> Elements.pyro();
+        });
     }
 
     public float getReactionMultiplier() {

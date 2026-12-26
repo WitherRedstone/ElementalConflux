@@ -10,6 +10,11 @@ import com.chinaex123.elemental_conflux.common.init.ModAttachments;
 import com.chinaex123.elemental_conflux.common.init.ModEntities;
 import com.chinaex123.elemental_conflux.common.reaction.DendroCoreExplosionType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
@@ -43,6 +48,11 @@ public final class DendroCoreEntity extends Entity {
     private static final double CONTACT_INFLATE = 0.5D;
 
     private int age;
+    private UUID homingTarget;
+    private UUID triggerId;
+    private int flightTicks;
+    private static final double SEEK_RANGE = 12.0;
+    private static final int MAX_FLIGHT = 20;
     @Nullable
     private Entity owner;
     @Nullable
@@ -73,6 +83,10 @@ public final class DendroCoreEntity extends Entity {
             return;
         }
 
+        if (homingTarget != null) {
+            fly((ServerLevel) level());
+            return;
+        }
         if (tryContactDetonation()) {
             return;
         }
@@ -105,10 +119,60 @@ public final class DendroCoreEntity extends Entity {
         }
 
         if (electroSource != null) {
-            explode(DendroCoreExplosionType.HYPERBLOOM, electroSource);
+            launch(electroSource);
             return true;
         }
         return false;
+    }
+
+    private void launch(@Nullable Entity source) {
+        ServerLevel level = (ServerLevel) level();
+        Entity creator = resolveOwner(level);
+        LivingEntity best = null;
+        double nearest = SEEK_RANGE * SEEK_RANGE;
+        for (LivingEntity candidate : level.getEntitiesOfClass(LivingEntity.class, getBoundingBox().inflate(SEEK_RANGE))) {
+            if (!candidate.isAlive() || candidate.isSpectator() || candidate == creator || candidate == source
+                    || (source != null && source.isAlliedTo(candidate))
+                    || (creator != null && creator.isAlliedTo(candidate))) continue;
+            if (!(candidate instanceof Enemy) && !(source instanceof Enemy && candidate instanceof Player player
+                    && !player.isCreative())) continue;
+            double d = distanceToSqr(candidate);
+            if (d < nearest && candidate.hasLineOfSight(this)) {
+                nearest = d;
+                best = candidate;
+            }
+        }
+        if (best == null) {
+            explode(DendroCoreExplosionType.HYPERBLOOM, source);
+            return;
+        }
+        homingTarget = best.getUUID();
+        triggerId = source == null ? null : source.getUUID();
+    }
+
+    private void fly(ServerLevel level) {
+        Entity source = triggerId == null ? null : level.getEntity(triggerId);
+        Entity target = level.getEntity(homingTarget);
+        if (!(target instanceof LivingEntity living) || !living.isAlive() || living.isSpectator()
+                || ++flightTicks > MAX_FLIGHT) {
+            explode(DendroCoreExplosionType.HYPERBLOOM, source);
+            return;
+        }
+        Vec3 start = getBoundingBox().getCenter();
+        Vec3 delta = living.getBoundingBox().getCenter().subtract(start);
+        boolean hit = delta.lengthSqr() <= 0.81;
+        Vec3 step = hit ? delta : delta.normalize().scale(0.9).add(0, flightTicks <= 3 ? 0.32 : 0, 0);
+        var clip = level.clip(new ClipContext(start, start.add(step), ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, this));
+        boolean blocked = clip.getType() != HitResult.Type.MISS;
+        if (blocked) step = clip.getLocation().subtract(start);
+        setPos(position().add(step));
+        for (int i = 0; i < 3; i++) {
+            Vec3 point = start.add(step.scale(i / 3.0));
+            level.sendParticles(i == 0 ? ParticleTypes.ELECTRIC_SPARK : ParticleTypes.HAPPY_VILLAGER,
+                    point.x, point.y, point.z, 1, 0.025, 0.025, 0.025, 0.005);
+        }
+        if (hit || blocked) explode(DendroCoreExplosionType.HYPERBLOOM, source);
     }
 
     private boolean touchesFireBlock() {
@@ -127,7 +191,7 @@ public final class DendroCoreEntity extends Entity {
     }
 
     public boolean reactWithElement(Element element, @Nullable Entity source) {
-        if (level().isClientSide() || isRemoved()) {
+        if (level().isClientSide() || isRemoved() || homingTarget != null) {
             return false;
         }
         if (element == Elements.pyro()) {
@@ -135,7 +199,7 @@ public final class DendroCoreEntity extends Entity {
             return true;
         }
         if (element == Elements.electro()) {
-            explode(DendroCoreExplosionType.HYPERBLOOM, source);
+            launch(source);
             return true;
         }
         return false;
@@ -154,8 +218,7 @@ public final class DendroCoreEntity extends Entity {
             effectiveSource = resolveOwner(serverLevel);
         }
 
-        serverLevel.addFreshEntity(new DendroCoreExplosionEntity(serverLevel, center.x, center.y, center.z,
-                (float) type.getExplosionRadius(), type.getColor()));
+        DendroCoreExplosionEntity.burst(serverLevel, center.x, center.y, center.z, type);
         serverLevel.playSound(null, center.x, center.y, center.z,
                 SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 0.9F, type.getSoundPitch());
 
@@ -191,7 +254,7 @@ public final class DendroCoreEntity extends Entity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (level().isClientSide() || isRemoved()) {
+        if (level().isClientSide() || isRemoved() || homingTarget != null) {
             return false;
         }
         Element element = ElementalDamage.getElement(source);
@@ -200,7 +263,7 @@ public final class DendroCoreEntity extends Entity {
 
     @Override
     public boolean isPickable() {
-        return true;
+        return homingTarget == null;
     }
 
     public static DendroCoreEntity spawn(ServerLevel level, double x, double y, double z) {
@@ -254,7 +317,7 @@ public final class DendroCoreEntity extends Entity {
     private static List<DendroCoreEntity> getAllActive(ServerLevel level) {
         List<DendroCoreEntity> result = new ArrayList<>();
         for (Entity entity : level.getAllEntities()) {
-            if (entity instanceof DendroCoreEntity core && !core.isRemoved()) {
+            if (entity instanceof DendroCoreEntity core && !core.isRemoved() && core.homingTarget == null) {
                 result.add(core);
             }
         }
@@ -264,6 +327,9 @@ public final class DendroCoreEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         age = tag.getInt("Age");
+        if (tag.hasUUID("HomingTarget")) homingTarget = tag.getUUID("HomingTarget");
+        if (tag.hasUUID("TriggerId")) triggerId = tag.getUUID("TriggerId");
+        flightTicks = tag.getInt("FlightTicks");
         if (tag.hasUUID("Owner")) {
             ownerUuid = tag.getUUID("Owner");
         }
@@ -272,6 +338,9 @@ public final class DendroCoreEntity extends Entity {
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt("Age", age);
+        if (homingTarget != null) tag.putUUID("HomingTarget", homingTarget);
+        if (triggerId != null) tag.putUUID("TriggerId", triggerId);
+        tag.putInt("FlightTicks", flightTicks);
         if (ownerUuid != null) {
             tag.putUUID("Owner", ownerUuid);
         }

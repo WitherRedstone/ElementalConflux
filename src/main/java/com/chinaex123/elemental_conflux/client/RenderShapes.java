@@ -1,5 +1,6 @@
 package com.chinaex123.elemental_conflux.client;
 
+import com.chinaex123.elemental_conflux.ElementalConflux;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 
@@ -8,7 +9,7 @@ import net.minecraft.resources.ResourceLocation;
 import org.joml.Matrix4f;
 
 final class RenderShapes {
-    static final ResourceLocation WHITE_TEXTURE = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+    static final ResourceLocation WHITE_TEXTURE = ElementalConflux.id("textures/misc/white.png");
 
     static void diamond(PoseStack poseStack, VertexConsumer consumer, float halfWidth, float halfHeight,
             int rgb, int alpha, int light) {
@@ -314,7 +315,6 @@ final class RenderShapes {
         ux /= ulen;
         uy /= ulen;
         uz /= ulen;
-        // v = normalize(d × u)
         float vx = dy * uz - dz * uy;
         float vy = dz * ux - dx * uz;
         float vz = dx * uy - dy * ux;

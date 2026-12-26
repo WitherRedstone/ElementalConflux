@@ -17,6 +17,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 public final class SuperconductReaction {
+    public static final double RADIUS = 2.5;
     public static final float DAMAGE_MULTIPLIER = 1.5F;
     public static final ResourceLocation PHYSICAL_RES_MODIFIER_ID = ElementalConflux.id("superconduct_physical_res");
 
@@ -30,9 +31,14 @@ public final class SuperconductReaction {
         }
 
         float base = context.triggerDamage() > 0.0F ? context.triggerDamage() : 1.0F;
-        float damage = ReactionDamage.transformativeDamage(base, DAMAGE_MULTIPLIER, Elements.cryo(), target, context.source());
-        ElementalDamage.hurt(target, Elements.cryo(), damage, context.source());
-        applyPhysicalResDebuff(target);
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(RADIUS))) {
+            if (!victim.isAlive() || victim.isSpectator() || victim.distanceToSqr(target) > RADIUS * RADIUS) continue;
+            if (victim != target && context.source() != null
+                    && (victim == context.source() || context.source().isAlliedTo(victim))) continue;
+            float damage = ReactionDamage.transformativeDamage(base, DAMAGE_MULTIPLIER, Elements.cryo(), victim, context.source());
+            ElementalDamage.hurt(victim, Elements.cryo(), damage, context.source());
+            applyPhysicalResDebuff(victim);
+        }
 
         level.sendParticles(ParticleTypes.SNOWFLAKE, target.getX(),
                 target.getY() + target.getBbHeight() * 0.5D, target.getZ(), 16,

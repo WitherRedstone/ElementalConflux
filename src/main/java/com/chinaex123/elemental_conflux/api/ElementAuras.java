@@ -2,11 +2,14 @@ package com.chinaex123.elemental_conflux.api;
 
 import com.chinaex123.elemental_conflux.client.element.Element;
 import com.chinaex123.elemental_conflux.common.attachment.ElementAura;
+import com.chinaex123.elemental_conflux.common.entity.DendroCoreExplosionEntity;
 import com.chinaex123.elemental_conflux.common.init.ModAttachments;
 import com.chinaex123.elemental_conflux.common.reaction.*;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -421,6 +424,7 @@ public final class ElementAuras {
                             || aura.getElectroChargedElectroGauge() <= 1.0E-6D;
                     float damage = ReactionDamage.transformativeDamage(base, 2.0F, Elements.electro(), entity, reactionSource);
                     ElementalDamage.hurt(entity, Elements.electro(), damage, reactionSource);
+                    discharge(entity, reactionSource, base);
                     if (depleted) {
                         aura.clearState();
                         changed = true;
@@ -439,6 +443,33 @@ public final class ElementAuras {
                 entity.syncData(ModAttachments.ELEMENT_AURA);
             }
         }
+    }
+
+    private static void discharge(LivingEntity origin, @Nullable Entity source, float base) {
+        if (!(origin.level() instanceof ServerLevel level)) return;
+        DendroCoreExplosionEntity.flash(origin, ElementReaction.ELECTRO_CHARGED, ElementColors.ELECTRO);
+        LivingEntity next = null;
+        double nearest = 16.0;
+        for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, origin.getBoundingBox().inflate(4))) {
+            if (other == origin || other == source || other.isSpectator() || !other.isAlive()
+                    || (source != null && source.isAlliedTo(other))) continue;
+            double d = origin.distanceToSqr(other);
+            if (d < nearest && (hasElement(other, Elements.hydro()) || other.isInWaterOrRain())
+                    && origin.hasLineOfSight(other)) {
+                next = other;
+                nearest = d;
+            }
+        }
+        if (next == null) return;
+        Vec3 start = origin.getBoundingBox().getCenter();
+        Vec3 end = next.getBoundingBox().getCenter();
+        for (int i = 1; i <= 10; i++) {
+            Vec3 point = start.lerp(end, i / 10.0);
+            level.sendParticles(ParticleTypes.ELECTRIC_SPARK, point.x, point.y + 0.09 * Math.sin(4 * i),
+                    point.z, 1, 0.025, 0.025, 0.025, 0.005);
+        }
+        ElementalDamage.hurt(next, Elements.electro(),
+                ReactionDamage.transformativeDamage(base, 2.0F, Elements.electro(), next, source), source);
     }
 
     @Nullable

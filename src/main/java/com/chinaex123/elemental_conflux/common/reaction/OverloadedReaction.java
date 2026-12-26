@@ -72,10 +72,10 @@ public final class OverloadedReaction {
         double z = center.z;
 
         level.sendParticles(ParticleTypes.EXPLOSION, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
-        level.sendParticles(ParticleTypes.FLAME, x, y, z, 32, 0.35, 0.35, 0.35, 0.16);
-        level.sendParticles(ParticleTypes.LAVA, x, y, z, 12, 0.30, 0.30, 0.30, 0.35);
-        level.sendParticles(ParticleTypes.CRIT, x, y, z, 18, 0.40, 0.40, 0.40, 0.25);
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y + 0.1, z, 10, 0.35, 0.25, 0.35, 0.04);
+        level.sendParticles(ParticleTypes.FLAME, x, y, z, 10, 0.35, 0.35, 0.35, 0.16);
+        level.sendParticles(ParticleTypes.LAVA, x, y, z, 3, 0.30, 0.30, 0.30, 0.35);
+        level.sendParticles(ParticleTypes.CRIT, x, y, z, 6, 0.40, 0.40, 0.40, 0.25);
+        level.sendParticles(ParticleTypes.LARGE_SMOKE, x, y + 0.1, z, 2, 0.35, 0.25, 0.35, 0.04);
         level.playSound(null, x, y, z, SoundEvents.GENERIC_EXPLODE, SoundSource.BLOCKS, 0.9F, 1.25F);
     }
 

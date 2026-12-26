@@ -23,7 +23,7 @@ public interface ModEntities {
 
     DeferredHolder<EntityType<?>, EntityType<DendroCoreEntity>> DENDRO_CORE = register("dendro_core",
             EntityType.Builder.<DendroCoreEntity>of(DendroCoreEntity::new, MobCategory.MISC)
-                    .sized(0.45F, 0.6F).clientTrackingRange(6).updateInterval(5));
+                    .sized(0.45F, 0.6F).clientTrackingRange(6).updateInterval(1));
 
     DeferredHolder<EntityType<?>, EntityType<SwirlEffectEntity>> SWIRL_EFFECT = register("swirl_effect",
             EntityType.Builder.<SwirlEffectEntity>of(SwirlEffectEntity::new, MobCategory.MISC)
