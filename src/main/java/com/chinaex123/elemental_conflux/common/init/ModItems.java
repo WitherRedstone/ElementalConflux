@@ -3,6 +3,7 @@ package com.chinaex123.elemental_conflux.common.init;
 import com.chinaex123.elemental_conflux.ElementalConflux;
 import com.chinaex123.elemental_conflux.client.element.Element;
 import com.chinaex123.elemental_conflux.common.item.ElementTestItem;
+import com.chinaex123.elemental_conflux.common.item.ElementStaffItem;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
@@ -15,6 +16,10 @@ import java.util.function.Supplier;
 
 public interface ModItems {
     DeferredRegister.Items ITEMS = DeferredRegister.createItems(ElementalConflux.MODID);
+
+    /** 元素法杖 */
+    DeferredItem<ElementStaffItem> ELEMENT_STAFF = ITEMS.registerItem("element_staff",
+            ElementStaffItem::new, new Item.Properties().stacksTo(1));
 
     DeferredItem<ElementTestItem> ELEMENT_TEST_PYRO = registerTestItem("element_test_pyro", ElementRegistry.PYRO);
     DeferredItem<ElementTestItem> ELEMENT_TEST_HYDRO = registerTestItem("element_test_hydro", ElementRegistry.HYDRO);
@@ -35,6 +40,7 @@ public interface ModItems {
 
     private static void onBuildCreativeTab(BuildCreativeModeTabContentsEvent event) {
         if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) {
+            event.accept(ELEMENT_STAFF.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.accept(ELEMENT_TEST_PYRO.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.accept(ELEMENT_TEST_HYDRO.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);
             event.accept(ELEMENT_TEST_ANEMO.get(), CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS);

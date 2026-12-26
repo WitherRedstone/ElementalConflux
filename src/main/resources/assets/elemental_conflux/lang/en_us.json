@@ -107,5 +107,18 @@
   "message.elemental_conflux.dew_start": "Dew Recovery",
   "message.elemental_conflux.dew_gain": "Dew +1",
   "message.elemental_conflux.resonance": "Lunar Resonance",
-  "message.elemental_conflux.dew_hud": "Dew %1$s/%2$s"
+  "message.elemental_conflux.dew_hud": "Dew %1$s/%2$s",
+  "item.elemental_conflux.element_staff": "Elemental Staff",
+  "key.elemental_conflux.wheel": "Element wheel",
+  "staff.elemental_conflux.selection": "%1$s · %2$s",
+  "staff.elemental_conflux.controls": "%1$s cast  |  Hold %2$s for element  |  %3$s + %1$s for gauge",
+  "staff.elemental_conflux.icd": "Element application on cooldown",
+  "staff.elemental_conflux.amount": "Gauge",
+  "staff.elemental_conflux.element": "Element",
+  "staff.elemental_conflux.pick_amount": "Click to select · Esc to cancel",
+  "staff.elemental_conflux.pick_element": "Release key to select · Esc to cancel",
+  "staff.elemental_conflux.level.0": "Weak",
+  "staff.elemental_conflux.level.1": "Medium",
+  "staff.elemental_conflux.level.2": "Strong",
+  "staff.elemental_conflux.level.3": "Extreme"
 }

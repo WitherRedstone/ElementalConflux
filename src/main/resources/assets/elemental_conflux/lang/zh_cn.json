@@ -107,5 +107,18 @@
   "message.elemental_conflux.dew_start": "草露恢复中",
   "message.elemental_conflux.dew_gain": "草露 +1",
   "message.elemental_conflux.resonance": "月晶谐奏",
-  "message.elemental_conflux.dew_hud": "草露 %1$s/%2$s"
+  "message.elemental_conflux.dew_hud": "草露 %1$s/%2$s",
+  "item.elemental_conflux.element_staff": "元素法杖",
+  "key.elemental_conflux.wheel": "元素轮盘",
+  "staff.elemental_conflux.selection": "%1$s · %2$s",
+  "staff.elemental_conflux.controls": "%1$s 施法  |  按住 %2$s 选元素  |  %3$s + %1$s 选元素量",
+  "staff.elemental_conflux.icd": "元素附着冷却中",
+  "staff.elemental_conflux.amount": "元素量",
+  "staff.elemental_conflux.element": "元素",
+  "staff.elemental_conflux.pick_amount": "移动鼠标，点击确认 · Esc 取消",
+  "staff.elemental_conflux.pick_element": "移动鼠标，松开按键确认 · Esc 取消",
+  "staff.elemental_conflux.level.0": "弱",
+  "staff.elemental_conflux.level.1": "中",
+  "staff.elemental_conflux.level.2": "强",
+  "staff.elemental_conflux.level.3": "超强"
 }
