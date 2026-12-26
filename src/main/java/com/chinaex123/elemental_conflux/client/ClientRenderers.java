@@ -8,8 +8,23 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 
+import java.util.Collections;
+
 @EventBusSubscriber(modid = ElementalConflux.MODID, value = Dist.CLIENT)
 public final class ClientRenderers {
+
+    @SubscribeEvent
+    public static void addFrozenLayers(EntityRenderersEvent.AddLayers event) {
+        var seen = Collections.newSetFromMap(new java.util.IdentityHashMap<Object, Boolean>());
+        for (var type : event.getEntityTypes()) {
+            var renderer = event.getRenderer(type);
+            if (seen.add(renderer)) FrozenModelLayer.install(renderer);
+        }
+        for (var skin : event.getSkins()) {
+            var renderer = event.getSkin(skin);
+            if (seen.add(renderer)) FrozenModelLayer.install(renderer);
+        }
+    }
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {

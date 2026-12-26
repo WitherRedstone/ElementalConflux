@@ -20,7 +20,7 @@ public final class ElementReactionEvents {
             return;
         }
         FrozenIceEntity ice = FrozenReaction.findIce(level, target);
-        if (ice != null) {
+        if (ice != null && !ice.isFormingHit(event.getSource())) {
             ice.shatter();
         }
     }

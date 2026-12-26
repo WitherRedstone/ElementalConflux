@@ -5,6 +5,8 @@ import com.chinaex123.elemental_conflux.client.element.Element;
 import com.chinaex123.elemental_conflux.common.reaction.DendroCoreExplosionType;
 import com.chinaex123.elemental_conflux.common.reaction.ElementReaction;
 import com.chinaex123.elemental_conflux.common.reaction.ReactionDamage;
+import com.chinaex123.elemental_conflux.common.reaction.FrozenReaction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -45,6 +47,14 @@ public final class ElementalDamage {
         }
         if (result.applied() && result.reaction() == null && element == Elements.hydro()) {
             ElementDisplay.showElement(target, element);
+        }
+        if (result.reaction() == ElementReaction.FROZEN && hitDamage > 0 && target.level() instanceof ServerLevel level) {
+            var ice = FrozenReaction.findIce(level, target);
+            if (ice != null && ice.tickCount == 0) {
+                DamageSource source = target.damageSources().source(damageTypeKey(element), attacker);
+                ice.applyFormingHit(target, source, hitDamage);
+                return result.applied();
+            }
         }
         hurt(target, element, hitDamage, attacker);
         return result.applied();

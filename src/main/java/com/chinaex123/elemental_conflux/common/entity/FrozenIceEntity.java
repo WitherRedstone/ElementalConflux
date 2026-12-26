@@ -26,6 +26,10 @@ public final class FrozenIceEntity extends Entity {
             SynchedEntityData.defineId(FrozenIceEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> DATA_HEIGHT =
             SynchedEntityData.defineId(FrozenIceEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> DATA_TARGET =
+            SynchedEntityData.defineId(FrozenIceEntity.class, EntityDataSerializers.INT);
+    @Nullable
+    private DamageSource formingHit;
     private static final float INFLATE = 0.12F;
     private int maxLifetimeTicks = 100;
     private static final int CONTACT_FREEZE_TICKS = 100;
@@ -54,6 +58,7 @@ public final class FrozenIceEntity extends Entity {
     public void setTarget(LivingEntity target) {
         this.target = target;
         this.targetUuid = target.getUUID();
+        entityData.set(DATA_TARGET, target.getId());
         updateSize(target);
         setPos(target.getX(), target.getY() - INFLATE * 0.5D, target.getZ());
         refreshDimensions();
@@ -61,6 +66,10 @@ public final class FrozenIceEntity extends Entity {
 
     @Nullable
     public LivingEntity getTarget() {
+        if (level().isClientSide()) {
+            Entity owner = level().getEntity(entityData.get(DATA_TARGET));
+            return owner instanceof LivingEntity living && !living.isRemoved() ? living : null;
+        }
         if (target != null && !target.isRemoved()) {
             return target;
         }
@@ -68,6 +77,7 @@ public final class FrozenIceEntity extends Entity {
             Entity entity = serverLevel.getEntity(targetUuid);
             if (entity instanceof LivingEntity living && living.isAlive()) {
                 target = living;
+                entityData.set(DATA_TARGET, living.getId());
                 return living;
             }
         }
@@ -76,6 +86,7 @@ public final class FrozenIceEntity extends Entity {
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(DATA_TARGET, -1);
         builder.define(DATA_WIDTH, 0.72F);
         builder.define(DATA_HEIGHT, 1.92F);
     }
@@ -145,6 +156,20 @@ public final class FrozenIceEntity extends Entity {
                         other.getY() + other.getBbHeight() * 0.6D, other.getZ(), 4, 0.2D, 0.2D, 0.2D, 0.02D);
             }
         }
+    }
+
+    public void applyFormingHit(LivingEntity victim, DamageSource source, float amount) {
+        DamageSource previous = formingHit;
+        formingHit = source;
+        try {
+            victim.hurt(source, amount);
+        } finally {
+            formingHit = previous;
+        }
+    }
+
+    public boolean isFormingHit(DamageSource source) {
+        return source == formingHit;
     }
 
     public void shatter() {
