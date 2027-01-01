@@ -4,6 +4,7 @@ import com.chinaex123.elemental_conflux.api.ElementColors;
 import com.chinaex123.elemental_conflux.api.ElementTexts;
 import com.chinaex123.elemental_conflux.api.ElementalDamage;
 import com.chinaex123.elemental_conflux.api.Elements;
+import com.chinaex123.elemental_conflux.api.ReactionMode;
 import com.chinaex123.elemental_conflux.client.element.Element;
 import com.chinaex123.elemental_conflux.common.entity.DendroCoreEntity;
 import net.minecraft.ChatFormatting;
@@ -33,6 +34,7 @@ import java.util.List;
 public final class ElementStaffItem extends Item {
     private static final String ELEMENT = "elemental_conflux_staff_element";
     private static final String AMOUNT = "elemental_conflux_staff_amount";
+    private static final String MODE = "elemental_conflux_staff_mode";
     private static final double RANGE = 20.0;
     private static final float BASE_DAMAGE = 1.0F;
 
@@ -42,13 +44,43 @@ public final class ElementStaffItem extends Item {
 
     public static StaffSelection read(ItemStack stack) {
         var tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
-        return new StaffSelection(tag.getInt(ELEMENT), tag.getInt(AMOUNT));
+        ReactionMode mode = switch (tag.getString(MODE)) {
+            case "lunar" -> ReactionMode.LUNAR;
+            case "stellar" -> ReactionMode.STELLAR;
+            default -> ReactionMode.NORMAL;
+        };
+        return new StaffSelection(tag.getInt(ELEMENT), tag.getInt(AMOUNT), mode);
     }
 
     public static void select(ItemStack stack, boolean amounts, int index) {
         if (!StaffSelection.valid(amounts, index)) return;
         CustomData.update(DataComponents.CUSTOM_DATA, stack,
                 tag -> tag.putInt(amounts ? AMOUNT : ELEMENT, index));
+    }
+
+    public static void cycleMode(ItemStack stack) {
+        String mode = switch (read(stack).nextMode()) {
+            case NORMAL -> "normal";
+            case LUNAR -> "lunar";
+            case STELLAR -> "stellar";
+        };
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putString(MODE, mode));
+    }
+
+    public static Component modeName(ReactionMode mode) {
+        return Component.translatable(switch (mode) {
+            case NORMAL -> "staff.elemental_conflux.mode.normal";
+            case LUNAR -> "staff.elemental_conflux.mode.lunar";
+            case STELLAR -> "staff.elemental_conflux.mode.stellar";
+        });
+    }
+
+    public static int modeColor(ReactionMode mode) {
+        return switch (mode) {
+            case NORMAL -> 0xD7E5F2;
+            case LUNAR -> 0xFFD88A;
+            case STELLAR -> 0xC4AEFF;
+        };
     }
 
     public static String units(StaffSelection state) {
@@ -58,7 +90,8 @@ public final class ElementStaffItem extends Item {
     public static Component summary(StaffSelection state) {
         Element element = Elements.all().get(state.elementIndex());
         return Component.translatable("staff.elemental_conflux.selection",
-                ElementTexts.elementName(element), units(state))
+                ElementTexts.elementName(element), units(state),
+                modeName(state.mode()).copy().withStyle(style -> style.withColor(modeColor(state.mode()))))
                 .withStyle(style -> style.withColor(ElementColors.get(element)));
     }
 
@@ -68,6 +101,8 @@ public final class ElementStaffItem extends Item {
         lines.add(Component.translatable("staff.elemental_conflux.controls",
                 Component.keybind("key.use"), Component.keybind("key.elemental_conflux.wheel"),
                 Component.keybind("key.sneak")).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("staff.elemental_conflux.mode_controls",
+                Component.keybind("key.elemental_conflux.reaction_mode")).withStyle(ChatFormatting.GRAY));
         super.appendHoverText(stack, context, lines, flag);
     }
 
@@ -116,7 +151,8 @@ public final class ElementStaffItem extends Item {
             core.reactWithElement(element, player);
         } else if (target instanceof LivingEntity living) {
             if (living instanceof Player other && (!level.getServer().isPvpAllowed() || !player.canHarmPlayer(other))) return;
-            boolean applied = ElementalDamage.hurtWithElement(living, element, BASE_DAMAGE, state.attachment(), player);
+            boolean applied = ElementalDamage.hurtWithElement(living, element, BASE_DAMAGE, state.attachment(), player,
+                    state.mode());
             if (!applied) player.displayClientMessage(Component.translatable("staff.elemental_conflux.icd"), true);
         }
     }

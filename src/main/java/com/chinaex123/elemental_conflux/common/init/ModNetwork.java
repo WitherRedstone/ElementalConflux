@@ -11,6 +11,8 @@ public final class ModNetwork {
         PayloadRegistrar registrar = event.registrar("1");
         registrar.playToServer(StaffChoicePayload.TYPE, StaffChoicePayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> payload.apply(context.player())));
+        registrar.playToServer(StaffModePayload.TYPE, StaffModePayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.apply(context.player())));
         registrar.playToClient(
                 ElementFloatingTextPayload.TYPE,
                 ElementFloatingTextPayload.STREAM_CODEC,

@@ -2,6 +2,7 @@ package com.chinaex123.elemental_conflux.client;
 
 import com.chinaex123.elemental_conflux.ElementalConflux;
 import com.chinaex123.elemental_conflux.common.item.ElementStaffItem;
+import com.chinaex123.elemental_conflux.common.network.StaffModePayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -14,18 +15,22 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.InputEvent;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
+import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
 @EventBusSubscriber(modid = ElementalConflux.MODID, value = Dist.CLIENT)
 public final class StaffControls {
     static final KeyMapping WHEEL = new KeyMapping("key.elemental_conflux.wheel",
             KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.gameplay");
+    static final KeyMapping REACTION_MODE = new KeyMapping("key.elemental_conflux.reaction_mode",
+            KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, "key.categories.gameplay");
 
     @EventBusSubscriber(modid = ElementalConflux.MODID, value = Dist.CLIENT)
     public static final class Registration {
         @SubscribeEvent
         public static void register(RegisterKeyMappingsEvent event) {
             event.register(WHEEL);
+            event.register(REACTION_MODE);
         }
     }
 
@@ -34,10 +39,18 @@ public final class StaffControls {
         Minecraft mc = Minecraft.getInstance();
         boolean pressed = false;
         while (WHEEL.consumeClick()) pressed = true;
-        if (!pressed || !WHEEL.isDown() || mc.screen != null || mc.player == null || mc.player.isSpectator()) return;
+        boolean modePressed = false;
+        while (REACTION_MODE.consumeClick()) modePressed = true;
+        if ((!modePressed && (!pressed || !WHEEL.isDown())) || mc.screen != null || !mc.isWindowActive() || mc.player == null
+                || !mc.player.isAlive() || mc.player.isSpectator()) return;
         for (InteractionHand hand : InteractionHand.values()) {
             if (mc.player.getItemInHand(hand).getItem() instanceof ElementStaffItem) {
-                mc.setScreen(new StaffWheelScreen(hand, false, mc.player));
+                if (modePressed) {
+                    PacketDistributor.sendToServer(new StaffModePayload(hand == InteractionHand.OFF_HAND,
+                            mc.player.getInventory().selected));
+                } else {
+                    mc.setScreen(new StaffWheelScreen(hand, false, mc.player));
+                }
                 return;
             }
         }

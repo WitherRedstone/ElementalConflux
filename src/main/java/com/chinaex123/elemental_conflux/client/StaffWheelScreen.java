@@ -56,7 +56,7 @@ final class StaffWheelScreen extends Screen {
     }
 
     private int radius() {
-        return Math.clamp(width / 2 - 6, 38, Math.min(110, height / 2 - 20));
+        return Math.clamp(width / 2 - 6, 38, Math.clamp(height / 2 - 32, 38, 110));
     }
 
     private void point(double x, double y) {
@@ -157,6 +157,8 @@ final class StaffWheelScreen extends Screen {
         blit(g, element.icon(), cx, cy - r / 7, size, 128);
         g.drawCenteredString(font, ElementTexts.elementName(element), cx, cy + 2, color);
         g.drawCenteredString(font, ElementStaffItem.units(preview), cx, cy + 13, 0xFFFFE8AA);
+        g.drawCenteredString(font, ElementStaffItem.modeName(preview.mode()), cx, Math.max(4, cy - r - 24),
+                0xFF000000 | ElementStaffItem.modeColor(preview.mode()));
         g.drawCenteredString(font, title, cx, cy - r - 12, 0xFFFFE4A8);
         g.drawCenteredString(font, Component.translatable(amounts ? "staff.elemental_conflux.pick_amount"
                 : "staff.elemental_conflux.pick_element"), cx, cy + r + 3, 0xFFE2EBFB);

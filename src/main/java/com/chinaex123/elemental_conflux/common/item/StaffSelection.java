@@ -1,8 +1,9 @@
 package com.chinaex123.elemental_conflux.common.item;
 
 import com.chinaex123.elemental_conflux.api.ElementAttachment;
+import com.chinaex123.elemental_conflux.api.ReactionMode;
 
-public record StaffSelection(int elementIndex, int amountIndex) {
+public record StaffSelection(int elementIndex, int amountIndex, ReactionMode mode) {
     public static final int ELEMENT_COUNT = 7;
     private static final ElementAttachment[] AMOUNTS = {
             ElementAttachment.WEAK, ElementAttachment.MEDIUM,
@@ -12,6 +13,11 @@ public record StaffSelection(int elementIndex, int amountIndex) {
     public StaffSelection {
         if (!valid(false, elementIndex)) elementIndex = 0;
         if (!valid(true, amountIndex)) amountIndex = 0;
+        if (mode == null) mode = ReactionMode.NORMAL;
+    }
+
+    public StaffSelection(int elementIndex, int amountIndex) {
+        this(elementIndex, amountIndex, ReactionMode.NORMAL);
     }
 
     public static int count(boolean amounts) {
@@ -24,7 +30,15 @@ public record StaffSelection(int elementIndex, int amountIndex) {
 
     public StaffSelection choose(boolean amounts, int index) {
         if (!valid(amounts, index)) return this;
-        return amounts ? new StaffSelection(elementIndex, index) : new StaffSelection(index, amountIndex);
+        return amounts ? new StaffSelection(elementIndex, index, mode) : new StaffSelection(index, amountIndex, mode);
+    }
+
+    public ReactionMode nextMode() {
+        return switch (mode) {
+            case NORMAL -> ReactionMode.LUNAR;
+            case LUNAR -> ReactionMode.STELLAR;
+            case STELLAR -> ReactionMode.NORMAL;
+        };
     }
 
     public ElementAttachment attachment() {
