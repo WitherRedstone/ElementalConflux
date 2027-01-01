@@ -35,6 +35,7 @@ public final class ClientRenderers {
         event.registerEntityRenderer(ModEntities.DENDRO_CORE_EXPLOSION.get(), DendroCoreExplosionRenderer::new);
         event.registerEntityRenderer(ModEntities.QUICKEN_EFFECT.get(), QuickenEffectRenderer::new);
         event.registerEntityRenderer(ModEntities.LUNAR_STORM_CLOUD.get(), LunarStormCloudRenderer::new);
+        event.registerEntityRenderer(ModEntities.LUNAR_LIGHTNING.get(), LunarLightningRenderer::new);
         event.registerEntityRenderer(ModEntities.LUNAR_CAGE.get(), LunarCageRenderer::new);
         event.registerEntityRenderer(ModEntities.STELLAR_VORTEX.get(), StellarVortexRenderer::new);
         event.registerEntityRenderer(ModEntities.STELLAR_PRISM.get(), StellarPrismRenderer::new);

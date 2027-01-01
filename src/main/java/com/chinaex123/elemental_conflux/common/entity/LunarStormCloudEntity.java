@@ -25,12 +25,15 @@ public final class LunarStormCloudEntity extends Entity {
     public static final int ATTACK_COOLDOWN_TICKS = 40;
     public static final double ATTACK_RANGE = 8.0D;
     public static final double MAX_DRIFT = 5.0D;
+    private static final byte DISCHARGE_EVENT = 61;
+    private static final int FLASH_TICKS = 6;
 
     private Vec3 spawnPos;
     @Nullable
     private UUID ownerUuid;
     private int remainingTicks = LIFETIME_TICKS;
     private int age;
+    private int flashTicks;
     private final Map<UUID, Long> nextAttackTimes = new HashMap<>();
 
     public LunarStormCloudEntity(EntityType<? extends LunarStormCloudEntity> entityType, Level level) {
@@ -59,8 +62,31 @@ public final class LunarStormCloudEntity extends Entity {
         return remainingTicks;
     }
 
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return getBoundingBox().inflate(1.2D);
+    }
+
+    @Override
+    public boolean shouldRenderAtSqrDistance(double distance) {
+        return distance < 96.0D * 96.0D;
+    }
+
     public void refreshLifetime() {
         remainingTicks = LIFETIME_TICKS;
+    }
+
+    public float getDischargeFlash(float partialTick) {
+        return Math.clamp((flashTicks - partialTick) / FLASH_TICKS, 0.0F, 1.0F);
+    }
+
+    @Override
+    public void handleEntityEvent(byte event) {
+        if (event == DISCHARGE_EVENT) {
+            flashTicks = FLASH_TICKS;
+        } else {
+            super.handleEntityEvent(event);
+        }
     }
 
     @Nullable
@@ -78,6 +104,7 @@ public final class LunarStormCloudEntity extends Entity {
     @Override
     public void tick() {
         super.tick();
+        if (flashTicks > 0) flashTicks--;
         if (!(level() instanceof ServerLevel serverLevel)) {
             return;
         }
@@ -92,6 +119,7 @@ public final class LunarStormCloudEntity extends Entity {
         }
 
         long gameTime = serverLevel.getGameTime();
+        boolean discharged = false;
         for (LivingEntity victim : findTargets(serverLevel)) {
             if (!victim.isAlive() || victim.isSpectator()) {
                 continue;
@@ -125,6 +153,10 @@ public final class LunarStormCloudEntity extends Entity {
             List<Entity> sources = LunarDamage.resolveSources(serverLevel, sourceIds, owner);
             float damage = LunarDamage.chargedDamage(victim, sources, owner);
             Entity mainSource = sources.isEmpty() ? owner : sources.get(0);
+            // Snapshot both endpoints before knockback or a lethal hit can remove the victim.
+            serverLevel.addFreshEntity(new LunarLightningEntity(serverLevel,
+                    position().add(0.0D, -0.18D, 0.0D), victim.position().add(0.0D, 0.12D, 0.0D)));
+            discharged = true;
             LunarDamage.dealLunarDamage(victim, ElementReaction.LUNAR_CHARGED, damage, mainSource);
             nextAttackTimes.put(victim.getUUID(), gameTime + ATTACK_COOLDOWN_TICKS);
 
@@ -135,6 +167,7 @@ public final class LunarStormCloudEntity extends Entity {
             }
             victim.syncData(ModAttachments.ELEMENT_AURA);
         }
+        if (discharged) serverLevel.broadcastEntityEvent(this, DISCHARGE_EVENT);
     }
 
     private List<LivingEntity> findTargets(ServerLevel level) {

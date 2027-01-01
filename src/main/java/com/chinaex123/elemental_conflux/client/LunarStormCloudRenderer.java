@@ -3,7 +3,6 @@ package com.chinaex123.elemental_conflux.client;
 import com.chinaex123.elemental_conflux.common.entity.LunarStormCloudEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -32,15 +31,19 @@ public final class LunarStormCloudRenderer extends EntityRenderer<LunarStormClou
             MultiBufferSource buffer, int packedLight) {
         float time = entity.tickCount + partialTick;
         float bob = (float) Math.sin(time * 0.12D) * 0.06F;
+        float flash = entity.getDischargeFlash(partialTick);
         VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucentEmissive(RenderShapes.WHITE_TEXTURE));
         poseStack.pushPose();
         poseStack.translate(0.0D, bob, 0.0D);
         for (float[] part : OFFSETS) {
             poseStack.pushPose();
             poseStack.translate(part[0], part[1], part[2]);
-            RenderShapes.sphere(poseStack, consumer, part[3] * 1.18F, CLOUD_GLOW, 58, LightTexture.FULL_BRIGHT);
-            RenderShapes.sphere(poseStack, consumer, part[3], CLOUD_DARK, 185, LightTexture.FULL_BRIGHT);
-            RenderShapes.sphere(poseStack, consumer, part[3] * 0.62F, CLOUD_PURPLE, 120, LightTexture.FULL_BRIGHT);
+            RenderShapes.sphere(poseStack, consumer, part[3] * (1.18F + flash * 0.10F), CLOUD_GLOW,
+                    58 + (int) (flash * 65), LightTexture.FULL_BRIGHT);
+            RenderShapes.sphere(poseStack, consumer, part[3], RenderShapes.lighten(CLOUD_DARK, flash * 0.5F),
+                    185, LightTexture.FULL_BRIGHT);
+            RenderShapes.sphere(poseStack, consumer, part[3] * 0.62F,
+                    RenderShapes.lighten(CLOUD_PURPLE, flash * 0.65F), 120 + (int) (flash * 90), LightTexture.FULL_BRIGHT);
             poseStack.popPose();
         }
         poseStack.popPose();

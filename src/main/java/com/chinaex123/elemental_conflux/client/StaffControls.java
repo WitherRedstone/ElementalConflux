@@ -3,6 +3,7 @@ package com.chinaex123.elemental_conflux.client;
 import com.chinaex123.elemental_conflux.ElementalConflux;
 import com.chinaex123.elemental_conflux.common.item.ElementStaffItem;
 import com.chinaex123.elemental_conflux.common.network.StaffModePayload;
+import com.chinaex123.elemental_conflux.common.network.StaffResourcePayload;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -24,6 +25,8 @@ public final class StaffControls {
             KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_Z, "key.categories.gameplay");
     static final KeyMapping REACTION_MODE = new KeyMapping("key.elemental_conflux.reaction_mode",
             KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, "key.categories.gameplay");
+    static final KeyMapping CONSUME_RESOURCE = new KeyMapping("key.elemental_conflux.consume_resource",
+            KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.gameplay");
 
     @EventBusSubscriber(modid = ElementalConflux.MODID, value = Dist.CLIENT)
     public static final class Registration {
@@ -31,6 +34,7 @@ public final class StaffControls {
         public static void register(RegisterKeyMappingsEvent event) {
             event.register(WHEEL);
             event.register(REACTION_MODE);
+            event.register(CONSUME_RESOURCE);
         }
     }
 
@@ -41,11 +45,16 @@ public final class StaffControls {
         while (WHEEL.consumeClick()) pressed = true;
         boolean modePressed = false;
         while (REACTION_MODE.consumeClick()) modePressed = true;
-        if ((!modePressed && (!pressed || !WHEEL.isDown())) || mc.screen != null || !mc.isWindowActive() || mc.player == null
+        boolean resourcePressed = false;
+        while (CONSUME_RESOURCE.consumeClick()) resourcePressed = true;
+        if ((!resourcePressed && !modePressed && (!pressed || !WHEEL.isDown())) || mc.screen != null || !mc.isWindowActive() || mc.player == null
                 || !mc.player.isAlive() || mc.player.isSpectator()) return;
         for (InteractionHand hand : InteractionHand.values()) {
             if (mc.player.getItemInHand(hand).getItem() instanceof ElementStaffItem) {
-                if (modePressed) {
+                if (resourcePressed) {
+                    PacketDistributor.sendToServer(new StaffResourcePayload(hand == InteractionHand.OFF_HAND,
+                            mc.player.getInventory().selected));
+                } else if (modePressed) {
                     PacketDistributor.sendToServer(new StaffModePayload(hand == InteractionHand.OFF_HAND,
                             mc.player.getInventory().selected));
                 } else {

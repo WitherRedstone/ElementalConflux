@@ -238,6 +238,24 @@ ElementAuras.applyOverTime(
 
 来源实体用于归属、精通和相关属性计算；无来源的环境调用可以传 `null`，对应属性按默认规则处理。
 
+## 草露与辉映消耗
+
+草露和辉映是来源生物身上的资源。技能应在服务端先调用消耗方法，并只在返回 `true` 时执行需要该资源的后续逻辑：
+
+```java
+import com.chinaex123.elemental_conflux.common.attachment.LunarBloomDew;
+import com.chinaex123.elemental_conflux.common.attachment.StellarRadiance;
+
+boolean consumedDew = LunarBloomDew.consumeDew(player, 1);
+boolean consumedRadiance = StellarRadiance.consume(player);
+```
+
+上面是两个独立的调用示例，按技能所需选择其一。草露按指定数量扣除，数量不足返回 `false`，成功后自动同步玩家显示；辉映一次消耗整份当前有效状态，没有状态或已经过期返回 `false`。这两个方法只消费资源，具体技能效果由调用方实现。
+
+两种资源均随实体存档保存。草露保存数量、恢复状态及发放进度，辉映保存类型及剩余 tick；退出重进后恢复并初始同步给玩家本人，离线期间暂停计时。未启用死亡保留，玩家死亡后仍按默认附件规则清空。
+
+元素法杖提供默认 `V` 键演示：月曜模式扣 1 枚草露，星烁模式消耗当前辉映，普通模式不消耗资源。法杖只显示消耗结果，不追加伤害、附着或反应，也不会在当前模式没有资源时改扣另一种资源。
+
 ## 服务端与事件接入
 
 所有改变附着、伤害或反应状态的调用都应在服务端执行；客户端负责显示同步后的图标和效果。网络请求应进入服务端游戏线程后再调用。

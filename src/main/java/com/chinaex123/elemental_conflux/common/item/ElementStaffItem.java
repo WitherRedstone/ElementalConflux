@@ -1,10 +1,6 @@
 package com.chinaex123.elemental_conflux.common.item;
 
-import com.chinaex123.elemental_conflux.api.ElementColors;
-import com.chinaex123.elemental_conflux.api.ElementTexts;
-import com.chinaex123.elemental_conflux.api.ElementalDamage;
-import com.chinaex123.elemental_conflux.api.Elements;
-import com.chinaex123.elemental_conflux.api.ReactionMode;
+import com.chinaex123.elemental_conflux.api.*;
 import com.chinaex123.elemental_conflux.client.element.Element;
 import com.chinaex123.elemental_conflux.common.entity.DendroCoreEntity;
 import net.minecraft.ChatFormatting;
@@ -103,6 +99,8 @@ public final class ElementStaffItem extends Item {
                 Component.keybind("key.sneak")).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("staff.elemental_conflux.mode_controls",
                 Component.keybind("key.elemental_conflux.reaction_mode")).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("staff.elemental_conflux.resource_controls",
+                Component.keybind("key.elemental_conflux.consume_resource")).withStyle(ChatFormatting.GRAY));
         super.appendHoverText(stack, context, lines, flag);
     }
 

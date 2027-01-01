@@ -42,7 +42,7 @@ public final class ModAttachments {
             ATTACHMENT_TYPES.register("superconduct_debuff", () -> AttachmentType.builder(SuperconductDebuff::new).build());
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<LunarBloomDew>> LUNAR_BLOOM_DEW =
-            ATTACHMENT_TYPES.register("lunar_bloom_dew", () -> AttachmentType.builder(LunarBloomDew::new)
+            ATTACHMENT_TYPES.register("lunar_bloom_dew", () -> AttachmentType.serializable(LunarBloomDew::new)
                     .sync(new LunarBloomDewSyncHandler())
                     .build());
 
@@ -50,10 +50,33 @@ public final class ModAttachments {
             ATTACHMENT_TYPES.register("lunar_crystallize_tracker", () -> AttachmentType.builder(LunarCrystallizeTracker::new).build());
 
     public static final DeferredHolder<AttachmentType<?>, AttachmentType<StellarRadiance>> STELLAR_RADIANCE =
-            ATTACHMENT_TYPES.register("stellar_radiance", () -> AttachmentType.builder(StellarRadiance::new).build());
+            ATTACHMENT_TYPES.register("stellar_radiance", () -> AttachmentType.serializable(StellarRadiance::new)
+                    .sync(new StellarRadianceSyncHandler())
+                    .build());
 
     public static void register(IEventBus modEventBus) {
         ATTACHMENT_TYPES.register(modEventBus);
+    }
+
+    private static final class StellarRadianceSyncHandler implements AttachmentSyncHandler<StellarRadiance> {
+        @Override
+        public void write(RegistryFriendlyByteBuf buf, StellarRadiance radiance, boolean initialSync) {
+            buf.writeVarInt(radiance.getMode());
+            buf.writeVarInt(radiance.getRemainingTicks());
+        }
+
+        @Override
+        public StellarRadiance read(IAttachmentHolder holder, RegistryFriendlyByteBuf buf,
+                @Nullable StellarRadiance previousValue) {
+            StellarRadiance radiance = previousValue != null ? previousValue : new StellarRadiance();
+            radiance.applySync(buf.readVarInt(), buf.readVarInt());
+            return radiance;
+        }
+
+        @Override
+        public boolean sendToPlayer(IAttachmentHolder holder, ServerPlayer to) {
+            return holder == to;
+        }
     }
 
     private static final class LunarBloomDewSyncHandler implements AttachmentSyncHandler<LunarBloomDew> {

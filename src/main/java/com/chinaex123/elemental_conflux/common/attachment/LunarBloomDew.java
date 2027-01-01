@@ -3,11 +3,19 @@ package com.chinaex123.elemental_conflux.common.attachment;
 import com.chinaex123.elemental_conflux.api.ElementDisplay;
 import com.chinaex123.elemental_conflux.common.init.ModAttachments;
 
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.entity.LivingEntity;
+import net.neoforged.neoforge.common.util.INBTSerializable;
 
-public final class LunarBloomDew {
+public final class LunarBloomDew implements INBTSerializable<CompoundTag> {
     public static final int MAX_DEW = 3;
     public static final int WINDOW_TICKS = 50;
+
+    private static final String TAG_DEW = "dew";
+    private static final String TAG_ACTIVE = "active";
+    private static final String TAG_REMAINING_TICKS = "remaining_ticks";
+    private static final String TAG_GRANT_TIMER = "grant_timer";
 
     private boolean active;
     private int remainingTicks;
@@ -78,6 +86,31 @@ public final class LunarBloomDew {
         this.remainingTicks = Math.max(0, remainingTicks);
         this.active = active;
         this.dirty = false;
+    }
+
+    @Override
+    public CompoundTag serializeNBT(HolderLookup.Provider provider) {
+        CompoundTag tag = new CompoundTag();
+        tag.putInt(TAG_DEW, dew);
+        tag.putBoolean(TAG_ACTIVE, active);
+        tag.putInt(TAG_REMAINING_TICKS, remainingTicks);
+        tag.putInt(TAG_GRANT_TIMER, grantTimer);
+        return tag;
+    }
+
+    @Override
+    public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
+        dew = Math.clamp(tag.getInt(TAG_DEW), 0, MAX_DEW);
+        remainingTicks = Math.clamp(tag.getInt(TAG_REMAINING_TICKS), 0, WINDOW_TICKS);
+        active = tag.getBoolean(TAG_ACTIVE) && remainingTicks > 0;
+        if (active) {
+            int savedGrantTimer = tag.getInt(TAG_GRANT_TIMER);
+            grantTimer = savedGrantTimer > 0 ? Math.min(savedGrantTimer, WINDOW_TICKS) : WINDOW_TICKS;
+        } else {
+            remainingTicks = 0;
+            grantTimer = 0;
+        }
+        dirty = false;
     }
 
     public static void trigger(LivingEntity target) {

@@ -41,6 +41,10 @@ public interface ModEntities {
             EntityType.Builder.<LunarStormCloudEntity>of(LunarStormCloudEntity::new, MobCategory.MISC)
                     .sized(0.2F, 0.2F).noSave().clientTrackingRange(10).updateInterval(1));
 
+    DeferredHolder<EntityType<?>, EntityType<LunarLightningEntity>> LUNAR_LIGHTNING = register("lunar_lightning",
+            EntityType.Builder.<LunarLightningEntity>of(LunarLightningEntity::new, MobCategory.MISC)
+                    .sized(0.2F, 0.2F).noSave().clientTrackingRange(10).updateInterval(1));
+
     DeferredHolder<EntityType<?>, EntityType<LunarCageEntity>> LUNAR_CAGE = register("lunar_cage",
             EntityType.Builder.<LunarCageEntity>of(LunarCageEntity::new, MobCategory.MISC)
                     .sized(0.2F, 0.2F).noSave().clientTrackingRange(8).updateInterval(20));

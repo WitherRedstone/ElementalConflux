@@ -13,6 +13,8 @@ public final class ModNetwork {
                 (payload, context) -> context.enqueueWork(() -> payload.apply(context.player())));
         registrar.playToServer(StaffModePayload.TYPE, StaffModePayload.CODEC,
                 (payload, context) -> context.enqueueWork(() -> payload.apply(context.player())));
+        registrar.playToServer(StaffResourcePayload.TYPE, StaffResourcePayload.CODEC,
+                (payload, context) -> context.enqueueWork(() -> payload.apply(context.player())));
         registrar.playToClient(
                 ElementFloatingTextPayload.TYPE,
                 ElementFloatingTextPayload.STREAM_CODEC,
