@@ -1,7 +1,7 @@
 package com.chinaex123.elemental_conflux.api;
 
-import com.chinaex123.elemental_conflux.common.attachment.ElementShield;
 import com.chinaex123.elemental_conflux.client.element.Element;
+import com.chinaex123.elemental_conflux.common.attachment.ElementShield;
 import com.chinaex123.elemental_conflux.common.init.ModAttachments;
 import net.minecraft.world.entity.LivingEntity;
 
@@ -28,10 +28,9 @@ public final class ElementShields {
         double shieldStrength = Math.max(0.0D, ElementalStats.getShieldStrength(entity));
         double strengthMultiplier = 1.0D + shieldStrength;
         float finalAmount = (float) (amount * strengthMultiplier);
-        int finalDurationTicks = Math.max(1, (int) Math.round(durationTicks * strengthMultiplier));
 
         ElementShield shield = entity.getData(ModAttachments.ELEMENT_SHIELD);
-        shield.set(element, finalAmount, finalDurationTicks);
+        shield.set(element, finalAmount, durationTicks);
         entity.syncData(ModAttachments.ELEMENT_SHIELD);
         return true;
     }

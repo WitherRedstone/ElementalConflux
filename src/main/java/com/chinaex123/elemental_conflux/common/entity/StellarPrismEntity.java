@@ -21,6 +21,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 
 import javax.annotation.Nullable;
+import java.lang.ref.WeakReference;
 import java.util.*;
 
 public final class StellarPrismEntity extends Entity {
@@ -44,6 +45,7 @@ public final class StellarPrismEntity extends Entity {
 
     private final Map<UUID, Double> playerBonusApplied = new HashMap<>();
     private final Set<UUID> enemyResApplied = new HashSet<>();
+    private final Map<UUID, WeakReference<LivingEntity>> affectedEntities = new HashMap<>();
 
     public StellarPrismEntity(EntityType<? extends StellarPrismEntity> entityType, Level level) {
         super(entityType, level);
@@ -89,7 +91,6 @@ public final class StellarPrismEntity extends Entity {
             return;
         }
         if (remainingTicks-- <= 0) {
-            cleanupModifiers(serverLevel);
             discard();
             return;
         }
@@ -112,6 +113,22 @@ public final class StellarPrismEntity extends Entity {
         updateField(serverLevel);
     }
 
+    @Override
+    public void remove(RemovalReason reason) {
+        if (level() instanceof ServerLevel serverLevel) {
+            cleanupModifiers(serverLevel);
+        }
+        super.remove(reason);
+    }
+
+    @Override
+    public void onRemovedFromLevel() {
+        if (level() instanceof ServerLevel serverLevel) {
+            cleanupModifiers(serverLevel);
+        }
+        super.onRemovedFromLevel();
+    }
+
     private void updateField(ServerLevel level) {
         double desiredBonus = getFieldBonus();
         AABB area = new AABB(position(), position()).inflate(FIELD_RADIUS);
@@ -122,6 +139,7 @@ public final class StellarPrismEntity extends Entity {
                 continue;
             }
             UUID uuid = living.getUUID();
+            affectedEntities.put(uuid, new WeakReference<>(living));
             if (living instanceof Player) {
                 playersSeen.add(uuid);
                 Double applied = playerBonusApplied.get(uuid);
@@ -147,6 +165,7 @@ public final class StellarPrismEntity extends Entity {
                 removeModifier(living, ModAttributes.CRYO_DMG_BONUS, cryoModifierId());
                 removeModifier(living, ModAttributes.ELECTRO_DMG_BONUS, electroModifierId());
             }
+            affectedEntities.remove(uuid);
             return true;
         });
         enemyResApplied.removeIf(uuid -> {
@@ -157,6 +176,7 @@ public final class StellarPrismEntity extends Entity {
             if (living != null) {
                 removeModifier(living, ModAttributes.PHYSICAL_RES, physicalResModifierId());
             }
+            affectedEntities.remove(uuid);
             return true;
         });
     }
@@ -177,10 +197,16 @@ public final class StellarPrismEntity extends Entity {
         }
         playerBonusApplied.clear();
         enemyResApplied.clear();
+        affectedEntities.clear();
     }
 
     @Nullable
     private LivingEntity resolveLiving(ServerLevel level, UUID uuid) {
+        WeakReference<LivingEntity> reference = affectedEntities.get(uuid);
+        LivingEntity affected = reference == null ? null : reference.get();
+        if (affected != null) {
+            return affected;
+        }
         Entity entity = level.getEntity(uuid);
         if (entity == null) {
             entity = level.getServer().getPlayerList().getPlayer(uuid);

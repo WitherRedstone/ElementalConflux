@@ -57,6 +57,7 @@ public final class ReactionColors {
             case SUPERCONDUCT -> SUPERCONDUCT;
             case ELECTRO_CHARGED -> ELECTRO_CHARGED;
             case FROZEN -> FROZEN;
+            case SHATTERED -> 0xFFFFFF;
             case BURNING -> BURNING;
             case QUICKEN -> QUICKEN;
             case AGGRAVATE -> AGGRAVATE;

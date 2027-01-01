@@ -107,8 +107,8 @@ public final class LunarStormCloudEntity extends Entity {
 
             double hydro = aura.getElectroChargedHydroGauge();
             double electro = aura.getElectroChargedElectroGauge();
-            if (hydro < 0.4D - 1.0E-6D || electro < 0.4D - 1.0E-6D) {
-                aura.clearState();
+            if (hydro <= 1.0E-6D || electro <= 1.0E-6D) {
+                aura.finishElectroCharged();
                 victim.syncData(ModAttachments.ELEMENT_AURA);
                 continue;
             }
@@ -131,7 +131,7 @@ public final class LunarStormCloudEntity extends Entity {
             boolean depleted = aura.getElectroChargedHydroGauge() <= 1.0E-6D
                     || aura.getElectroChargedElectroGauge() <= 1.0E-6D;
             if (depleted) {
-                aura.clearState();
+                aura.finishElectroCharged();
             }
             victim.syncData(ModAttachments.ELEMENT_AURA);
         }

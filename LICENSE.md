@@ -1,49 +1,39 @@
 # License Overview
 
-## Assets License (All Rights Reserved)
-
-All Rights Reserved
-
-Copyright (c) 2025 Wither_Redstone
+## Assets License (LGPL-3.0)
 
 This license applies to any files under the following directories:
 
 - `./src/main/resources/assets/`
 
-All rights are reserved by the copyright holder. No part of these assets may be reproduced, distributed, modified, or used in any form or by any means, including but not limited to copying, decompiling, repackaging, or redistributing, without the prior written permission of the copyright holder.
+The assets in this directory are licensed under the GNU Lesser General Public License v3.0 (LGPL-3.0).
+
+This means you may:
+
+- **Use** the assets in any mod or application, including proprietary ones, provided you dynamically link (or otherwise use them separately from your code).
+- **Modify** the assets, but if you distribute modified versions, those modifications must also be licensed under LGPL-3.0 or GPL-3.0.
+
+You must:
+
+- **Provide notice** that the assets use LGPL-3.0 and include a copy of the license.
+- **Allow relinking**: If you distribute a combined work that includes these assets, you must allow users to replace the assets with modified versions (for example, by keeping assets as separate resource files that users can swap out).
+
+For full terms, see the GNU Lesser General Public License v3.0:
+https://www.gnu.org/licenses/lgpl-3.0.txt
+
+Copyright (c) [Wither_Redstone]
 
 ---
 
-## Code License (All Rights Reserved)
+## Code License (LGPL-3.0)
 
-All Rights Reserved
+All other files are licensed under the GNU Lesser General Public License v3.0.
 
-Copyright (c) 2025 Wither_Redstone
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Lesser General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
 
-All other files are also licensed under All Rights Reserved.
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Lesser General Public License for more details.
 
-All rights are reserved by the copyright holder. No part of this software may be reproduced, distributed, modified, or used in any form or by any means, including but not limited to copying, decompiling, repackaging, or redistributing, without the prior written permission of the copyright holder.
+You should have received a copy of the GNU Lesser General Public License along with this program. If not, see:
+https://www.gnu.org/licenses/lgpl-3.0.txt
 
----
-
-## Additional Permissions
-
-Notwithstanding the above, the copyright holder grants the following additional permissions:
-
-**You ARE allowed to:**
-
-- Include this mod in modpacks, both public and private, without prior permission.
-- Use this mod on public or private Minecraft servers.
-- Distribute unmodified copies of this mod, provided that:
-  - The mod is distributed free of charge.
-  - Proper credit is given to the original author.
-  - A link to the original download page is included.
-- Create and distribute videos, streams, screenshots, and other media featuring this mod, including monetized content.
-
-**You are NOT allowed to:**
-
-- Redistribute modified versions of this mod without prior written permission.
-- Use assets (textures, models, sounds, etc.) from this mod in your own project without prior written permission.
-- Reupload this mod to other websites or platforms without prior written permission.
-- Sell this mod or any modified version of it.
-- Claim this mod or any of its assets as your own work.
+Copyright (c) [Wither_Redstone]

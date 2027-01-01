@@ -25,6 +25,11 @@ public final class CrystallizeCrystalEntity extends Entity {
     private static final int LIFETIME_TICKS = 340;
 
     private int age;
+    private float shieldAmount = ElementShields.DEFAULT_AMOUNT;
+
+    public void setShieldAmount(float amount) {
+        shieldAmount = Math.max(0.0F, amount);
+    }
 
     public CrystallizeCrystalEntity(EntityType<? extends CrystallizeCrystalEntity> entityType, Level level) {
         super(entityType, level);
@@ -83,7 +88,7 @@ public final class CrystallizeCrystalEntity extends Entity {
                 if (!player.isAlive() || player.isSpectator()) {
                     continue;
                 }
-                if (ElementShields.grant(player, element)) {
+                if (ElementShields.grant(player, element, shieldAmount, ElementShields.DEFAULT_DURATION_TICKS)) {
                     playPickupSound(player);
                     discard();
                     return;
@@ -100,6 +105,8 @@ public final class CrystallizeCrystalEntity extends Entity {
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         age = tag.getInt("Age");
+        shieldAmount = tag.contains("ShieldAmount") ? Math.max(0.0F, tag.getFloat("ShieldAmount"))
+                : ElementShields.DEFAULT_AMOUNT;
         if (tag.contains("Element")) {
             entityData.set(DATA_ELEMENT, tag.getString("Element"));
         }
@@ -108,6 +115,7 @@ public final class CrystallizeCrystalEntity extends Entity {
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt("Age", age);
+        tag.putFloat("ShieldAmount", shieldAmount);
         tag.putString("Element", entityData.get(DATA_ELEMENT));
     }
 }

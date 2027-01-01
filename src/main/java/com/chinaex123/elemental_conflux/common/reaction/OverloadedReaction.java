@@ -1,6 +1,5 @@
 package com.chinaex123.elemental_conflux.common.reaction;
 
-import com.chinaex123.elemental_conflux.api.ElementAuras;
 import com.chinaex123.elemental_conflux.api.ElementalDamage;
 import com.chinaex123.elemental_conflux.api.Elements;
 import com.chinaex123.elemental_conflux.common.attachment.DendroDamageTracker;
@@ -35,7 +34,6 @@ public final class OverloadedReaction {
         }
 
         Vec3 center = centerEntity.position().add(0.0, centerEntity.getBbHeight() * 0.5, 0.0);
-        float baseDamage = triggerDamage > 0.0F ? triggerDamage : ElementAuras.DEFAULT_APPLICATION_AMOUNT;
 
         playExplosionEffects(level, center);
 
@@ -57,7 +55,7 @@ public final class OverloadedReaction {
 
             DendroDamageTracker tracker = victim.getData(ModAttachments.OVERLOADED_DAMAGE_TRACKER);
             if (tracker.tryAccept(gameTime, DAMAGE_WINDOW_TICKS)) {
-                float explosionDamage = ReactionDamage.transformativeDamage(baseDamage, DAMAGE_MULTIPLIER, Elements.pyro(), victim, source);
+                float explosionDamage = ReactionDamage.transformativeDamage(DAMAGE_MULTIPLIER, Elements.pyro(), victim, source);
                 ElementalDamage.hurt(victim, Elements.pyro(), explosionDamage, source);
             }
             if (victim.isAlive()) {

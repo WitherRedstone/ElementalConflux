@@ -45,7 +45,9 @@ public enum ElementReaction {
     /** 星扩散反应 */
     STELLAR_SWIRL("stellar_swirl"),
     /** 星超导反应 */
-    STELLAR_CONDUCT("stellar_conduct");
+    STELLAR_CONDUCT("stellar_conduct"),
+    /** MC近战/岩命中冻结目标时的物理剧变伤害 */
+    SHATTERED("shattered");
 
     public static final StreamCodec<ByteBuf, ElementReaction> STREAM_CODEC = StreamCodec.of(
             (buf, reaction) -> VarInt.write(buf, reaction.ordinal()),

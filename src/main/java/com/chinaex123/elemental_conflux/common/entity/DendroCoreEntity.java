@@ -4,17 +4,13 @@ import com.chinaex123.elemental_conflux.api.ElementAuras;
 import com.chinaex123.elemental_conflux.api.ElementDisplay;
 import com.chinaex123.elemental_conflux.api.ElementalDamage;
 import com.chinaex123.elemental_conflux.api.Elements;
-import com.chinaex123.elemental_conflux.common.attachment.DendroDamageTracker;
 import com.chinaex123.elemental_conflux.client.element.Element;
+import com.chinaex123.elemental_conflux.common.attachment.DendroDamageTracker;
 import com.chinaex123.elemental_conflux.common.init.ModAttachments;
 import com.chinaex123.elemental_conflux.common.init.ModEntities;
 import com.chinaex123.elemental_conflux.common.reaction.DendroCoreExplosionType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.HitResult;
-import net.minecraft.world.entity.monster.Enemy;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
@@ -24,10 +20,14 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nullable;
@@ -38,8 +38,10 @@ import java.util.UUID;
 public final class DendroCoreEntity extends Entity {
     /** 默认自动爆炸时间：6 秒（120 tick） */
     public static final int AUTO_EXPLODE_TICKS = 120;
-    /** 场上同时存在的草原核上限 */
+    /** 同一战斗区域内同时存在的草原核上限 */
     public static final int MAX_ACTIVE_CORES = 5;
+    /** 草原核上限只统计生成点周围 32 格，避免远处玩家互相引爆。 */
+    public static final double CORE_LIMIT_RANGE = 32.0D;
     /** 爆炸影响半径（格） */
     public static final double EXPLOSION_RADIUS = 2.5D;
     /** 同一目标受到绽放类伤害的限制窗口：0.5 秒（10 tick） */
@@ -243,7 +245,7 @@ public final class DendroCoreEntity extends Entity {
                 continue;
             }
 
-            ElementalDamage.hurtBloom(victim, type, type.getBaseDamage(), effectiveSource);
+            ElementalDamage.hurtBloom(victim, type, effectiveSource);
         }
         if (displayTarget != null) {
             ElementDisplay.showReaction(displayTarget, type.getReaction());
@@ -271,7 +273,7 @@ public final class DendroCoreEntity extends Entity {
     }
 
     public static DendroCoreEntity spawn(ServerLevel level, double x, double y, double z, @Nullable Entity creator) {
-        List<DendroCoreEntity> active = getAllActive(level);
+        List<DendroCoreEntity> active = getNearbyActive(level, new Vec3(x, y, z));
         while (active.size() >= MAX_ACTIVE_CORES) {
             DendroCoreEntity oldest = null;
             for (DendroCoreEntity core : active) {
@@ -314,14 +316,11 @@ public final class DendroCoreEntity extends Entity {
         return entity;
     }
 
-    private static List<DendroCoreEntity> getAllActive(ServerLevel level) {
-        List<DendroCoreEntity> result = new ArrayList<>();
-        for (Entity entity : level.getAllEntities()) {
-            if (entity instanceof DendroCoreEntity core && !core.isRemoved() && core.homingTarget == null) {
-                result.add(core);
-            }
-        }
-        return result;
+    private static List<DendroCoreEntity> getNearbyActive(ServerLevel level, Vec3 center) {
+        AABB area = new AABB(center, center).inflate(CORE_LIMIT_RANGE);
+        return new ArrayList<>(level.getEntitiesOfClass(DendroCoreEntity.class, area,
+                core -> !core.isRemoved() && core.homingTarget == null
+                        && core.position().distanceToSqr(center) <= CORE_LIMIT_RANGE * CORE_LIMIT_RANGE));
     }
 
     @Override

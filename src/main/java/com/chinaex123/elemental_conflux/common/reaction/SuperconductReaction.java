@@ -30,12 +30,11 @@ public final class SuperconductReaction {
             return;
         }
 
-        float base = context.triggerDamage() > 0.0F ? context.triggerDamage() : 1.0F;
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(RADIUS))) {
             if (!victim.isAlive() || victim.isSpectator() || victim.distanceToSqr(target) > RADIUS * RADIUS) continue;
             if (victim != target && context.source() != null
                     && (victim == context.source() || context.source().isAlliedTo(victim))) continue;
-            float damage = ReactionDamage.transformativeDamage(base, DAMAGE_MULTIPLIER, Elements.cryo(), victim, context.source());
+            float damage = ReactionDamage.transformativeDamage(DAMAGE_MULTIPLIER, Elements.cryo(), victim, context.source());
             ElementalDamage.hurt(victim, Elements.cryo(), damage, context.source());
             applyPhysicalResDebuff(victim);
         }

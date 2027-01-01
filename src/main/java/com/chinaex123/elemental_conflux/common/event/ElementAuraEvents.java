@@ -44,7 +44,8 @@ public final class ElementAuraEvents {
         AABB splashArea = potion.getBoundingBox().inflate(SPLASH_RADIUS, 2.0, SPLASH_RADIUS);
         for (LivingEntity target : potion.level().getEntitiesOfClass(LivingEntity.class, splashArea)) {
             if (target.isAffectedByPotions() && potion.distanceToSqr(target) < SPLASH_RADIUS_SQ) {
-                ElementAuras.apply(target, Elements.hydro(), ElementAttachment.WEAK);
+                ElementAuras.apply(target, Elements.hydro(), ElementAttachment.WEAK,
+                        ElementAuras.DEFAULT_APPLICATION_AMOUNT, potion.getOwner(), "splash_potion");
             }
         }
     }
@@ -63,7 +64,8 @@ public final class ElementAuraEvents {
             double dx = target.getX() - cloud.getX();
             double dz = target.getZ() - cloud.getZ();
             if (dx * dx + dz * dz <= radiusSq) {
-                ElementAuras.apply(target, Elements.hydro(), ElementAttachment.WEAK);
+                ElementAuras.applyOverTime(target, Elements.hydro(), ElementAttachment.WEAK,
+                        cloud.getOwner(), "lingering_potion");
             }
         }
     }

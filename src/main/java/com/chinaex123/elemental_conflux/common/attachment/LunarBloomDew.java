@@ -13,6 +13,7 @@ public final class LunarBloomDew {
     private int remainingTicks;
     private int grantTimer;
     private int dew;
+    private boolean dirty;
 
     public int getDew() {
         return dew;
@@ -34,18 +35,49 @@ public final class LunarBloomDew {
             return false;
         }
         dew -= count;
+        dirty = true;
         return true;
     }
 
     public void addDew(int count) {
-        dew = Math.clamp(dew + count, 0, MAX_DEW);
+        int updated = (int) Math.clamp((long) dew + count, 0L, MAX_DEW);
+        if (updated != dew) {
+            dew = updated;
+            dirty = true;
+        }
     }
 
-    /** 客户端同步用 */
+    public static boolean consumeDew(LivingEntity entity, int count) {
+        if (entity.level().isClientSide()) {
+            return false;
+        }
+        if (count <= 0) {
+            return true;
+        }
+        LunarBloomDew state = entity.getExistingDataOrNull(ModAttachments.LUNAR_BLOOM_DEW);
+        if (state == null || !state.consumeDew(count)) {
+            return false;
+        }
+        state.sync(entity);
+        return true;
+    }
+
+    public static void addDew(LivingEntity entity, int count) {
+        if (entity.level().isClientSide() || count == 0) {
+            return;
+        }
+        LunarBloomDew state = entity.getData(ModAttachments.LUNAR_BLOOM_DEW);
+        state.addDew(count);
+        if (state.dirty) {
+            state.sync(entity);
+        }
+    }
+
     public void applySync(int dew, int remainingTicks, boolean active) {
         this.dew = Math.clamp(dew, 0, MAX_DEW);
         this.remainingTicks = Math.max(0, remainingTicks);
         this.active = active;
+        this.dirty = false;
     }
 
     public static void trigger(LivingEntity target) {
@@ -58,22 +90,31 @@ public final class LunarBloomDew {
         if (state.grantTimer <= 0) {
             state.grantTimer = WINDOW_TICKS;
         }
-        target.syncData(ModAttachments.LUNAR_BLOOM_DEW);
+        state.sync(target);
         ElementDisplay.showDewStart(target);
     }
 
     public static void tick(LivingEntity entity) {
+        if (entity.level().isClientSide()) {
+            return;
+        }
         LunarBloomDew state = entity.getExistingDataOrNull(ModAttachments.LUNAR_BLOOM_DEW);
         if (state == null) {
             return;
         }
+        boolean wasActive = state.active;
         boolean gained = state.tick();
         if (gained) {
             ElementDisplay.showDewGain(entity);
         }
-        if (gained || !state.active) {
-            entity.syncData(ModAttachments.LUNAR_BLOOM_DEW);
+        if (state.dirty || gained || wasActive != state.active) {
+            state.sync(entity);
         }
+    }
+
+    private void sync(LivingEntity entity) {
+        entity.syncData(ModAttachments.LUNAR_BLOOM_DEW);
+        dirty = false;
     }
 
     private boolean tick() {

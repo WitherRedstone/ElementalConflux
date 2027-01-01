@@ -3,9 +3,8 @@ package com.chinaex123.elemental_conflux.common.reaction;
 import com.chinaex123.elemental_conflux.api.ElementColors;
 import com.chinaex123.elemental_conflux.api.Elements;
 import com.chinaex123.elemental_conflux.common.entity.DendroCoreExplosionEntity;
-
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
 
 public final class ReactionMechanics {
 
@@ -34,7 +33,8 @@ public final class ReactionMechanics {
             case OVERLOADED -> OverloadedReaction.trigger(context.target(), context.triggerDamage(), context.source());
             case SUPERCONDUCT -> SuperconductReaction.trigger(context);
             case BURNING -> BurningReaction.trigger(context.target());
-            case AGGRAVATE, SPREAD -> CatalyzeReaction.trigger(context);
+            case AGGRAVATE, SPREAD -> {
+            }
             case QUICKEN -> QuickenReaction.trigger(context);
             case BLOOM -> BloomReaction.trigger(context);
             case LUNAR_CHARGED -> LunarChargedReaction.trigger(context);

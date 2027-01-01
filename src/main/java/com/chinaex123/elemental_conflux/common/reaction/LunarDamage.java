@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.UUID;
 
 public final class LunarDamage {
-    public static final double MC_BASE_DAMAGE = 2.0D;
+    public static final double MC_BASE_DAMAGE = DamageFormula.REACTION_BASE;
     public static final double CHARGED_REACTION_MULTIPLIER = 3.0D;
     public static final double CRYSTALLIZE_REACTION_MULTIPLIER = 1.6D;
     public static final double BLOOM_REACTION_MULTIPLIER = 1.0D;
@@ -31,9 +31,7 @@ public final class LunarDamage {
     }
 
     public static double expectedCritZone(@Nullable Entity source) {
-        double rate = Math.max(0.0D, ElementalStats.getCritRate(source));
-        double damage = Math.max(0.0D, ElementalStats.getCritDmg(source));
-        return 1.0D + rate * damage;
+        return DamageFormula.expectedCrit(ElementalStats.getCritRate(source), ElementalStats.getCritDmg(source));
     }
 
     public static float component(@Nullable Entity source, LivingEntity target, Element element,

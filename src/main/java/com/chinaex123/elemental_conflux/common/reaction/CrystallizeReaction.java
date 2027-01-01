@@ -1,5 +1,7 @@
 package com.chinaex123.elemental_conflux.common.reaction;
 
+import com.chinaex123.elemental_conflux.api.ElementShields;
+import com.chinaex123.elemental_conflux.api.ElementalStats;
 import com.chinaex123.elemental_conflux.api.Elements;
 import com.chinaex123.elemental_conflux.client.element.Element;
 import com.chinaex123.elemental_conflux.common.entity.CrystallizeCrystalEntity;
@@ -25,6 +27,8 @@ final class CrystallizeReaction {
             double z = target.getZ() + Math.sin(angle) * radius;
             double y = ReactionSpawnUtil.findGroundY(level, x, target.getY(), z);
             CrystallizeCrystalEntity crystal = new CrystallizeCrystalEntity(level, crystalElement, x, y + 0.02D, z);
+            crystal.setShieldAmount(DamageFormula.crystallizeShield(ElementShields.DEFAULT_AMOUNT,
+                    ElementalStats.getElementalMastery(context.source())));
             level.addFreshEntity(crystal);
         }
     }

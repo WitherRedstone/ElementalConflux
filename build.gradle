@@ -144,6 +144,26 @@ tasks.named('processResources').configure {
     filteringCharset = 'UTF-8'
 }
 
+// Regression suites use plain Java entry points and do not require a test framework.
+tasks.named('test', Test).configure {
+    failOnNoDiscoveredTests = false
+}
+
+def damageRegression = tasks.register('damageRegression', JavaExec) {
+    group = 'verification'
+    description = 'Checks damage formulas without starting Minecraft.'
+    dependsOn tasks.named('testClasses')
+    classpath = sourceSets.test.output + sourceSets.main.output
+    mainClass = 'com.chinaex123.elemental_conflux.common.reaction.DamageFormulaRegressionTest'
+    javaLauncher = javaToolchains.launcherFor {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+tasks.named('check').configure {
+    dependsOn damageRegression
+}
+
 idea {
     module {
         downloadSources = true

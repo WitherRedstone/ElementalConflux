@@ -30,7 +30,7 @@ final class SwirlReaction {
 
         if (swirled != null && swirled != Elements.anemo()) {
             float base = context.triggerDamage() > 0.0F ? context.triggerDamage() : 1.0F;
-            float damage = ReactionDamage.transformativeDamage(base, DAMAGE_MULTIPLIER, swirled, target, context.source());
+            float damage = ReactionDamage.transformativeDamage(DAMAGE_MULTIPLIER, swirled, target, context.source());
             ElementalDamage.hurt(target, swirled, damage, context.source());
             for (LivingEntity other : level.getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(RANGE))) {
                 if (other == target || other == context.source() || !other.isAlive() || other.isSpectator()
@@ -39,8 +39,7 @@ final class SwirlReaction {
                 if (swirled == Elements.hydro()) {
                     ElementAuras.apply(other, swirled, ElementAttachment.WEAK, base, context.source());
                 } else {
-                    float splash = ReactionDamage.transformativeDamage(base, DAMAGE_MULTIPLIER, swirled, other, context.source());
-                    ElementalDamage.hurtWithElement(other, swirled, splash, context.source());
+                    ElementalDamage.hurtSwirl(other, swirled, context.source());
                 }
             }
         }

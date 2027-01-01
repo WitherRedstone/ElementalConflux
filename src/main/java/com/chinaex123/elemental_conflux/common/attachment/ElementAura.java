@@ -25,6 +25,9 @@ public final class ElementAura implements INBTSerializable<CompoundTag> {
     private static final String TAG_STATE_GAUGE = "reaction_state_gauge";
     private static final String TAG_STATE_SECOND_GAUGE = "reaction_state_second_gauge";
     private static final String TAG_STATE_DECAY = "reaction_state_decay";
+    private static final String TAG_STATE_SECOND_DECAY = "reaction_state_second_decay";
+    private static final String TAG_HYDRO_SOURCE = "reaction_hydro_source";
+    private static final String TAG_ELECTRO_SOURCE = "reaction_electro_source";
     private static final String TAG_STATE_TIMER = "reaction_state_timer";
     private static final String TAG_STATE_DAMAGE = "reaction_state_damage";
     private static final String TAG_STATE_SOURCE = "reaction_state_source";
@@ -60,6 +63,7 @@ public final class ElementAura implements INBTSerializable<CompoundTag> {
     private double stateGauge;
     private double stateSecondGauge;
     private double stateDecayPerTick;
+    private double stateSecondDecayPerTick;
     private float stateDamage;
     @Nullable
     private UUID stateSourceUuid;
@@ -67,6 +71,10 @@ public final class ElementAura implements INBTSerializable<CompoundTag> {
     private UUID stateSecondarySourceUuid;
     @Nullable
     private UUID elementSourceUuid;
+    @Nullable
+    private UUID hydroSourceUuid;
+    @Nullable
+    private UUID electroSourceUuid;
     private int stateTickTimer;
     private boolean pendingBurningTick;
     private boolean pendingElectroChargedTick;
@@ -74,7 +82,7 @@ public final class ElementAura implements INBTSerializable<CompoundTag> {
 
     private long lastCrystallizeTime = Long.MIN_VALUE;
 
-    private final Map<Element, IcdState> icdStates = new HashMap<>();
+    private final Map<IcdKey, IcdState> icdStates = new HashMap<>();
 
     public ElementAura() {
     }
@@ -162,8 +170,10 @@ public final class ElementAura implements INBTSerializable<CompoundTag> {
             case QUICKEN -> stateRemainingTicks;
             case BURNING -> remainingTicks(stateGauge, stateDecayPerTick);
             case ELECTRO_CHARGED, LUNAR_CHARGED -> {
-                double min = Math.min(stateGauge, stateSecondGauge);
-                yield min < 0.4D ? 0 : (int) Math.ceil(min / 0.4D) * ELECTRO_CHARGED_TICK_INTERVAL;
+                int interval = state == ReactionState.LUNAR_CHARGED ? 40 : ELECTRO_CHARGED_TICK_INTERVAL;
+                double hydroTicks = stateGauge / (stateDecayPerTick + 0.4D / interval);
+                double electroTicks = stateSecondGauge / (stateSecondDecayPerTick + 0.4D / interval);
+                yield Math.max(1, (int) Math.ceil(Math.min(hydroTicks, electroTicks)));
             }
         };
     }
@@ -183,6 +193,7 @@ public final class ElementAura implements INBTSerializable<CompoundTag> {
             this.element = element;
             this.elementGauge = initialGauge;
             this.elementDecayPerTick = decayPerTick;
+            this.elementSourceUuid = null;
         }
     }
 
@@ -221,8 +232,24 @@ public final class ElementAura implements INBTSerializable<CompoundTag> {
         this.stateTickTimer = BURNING_TICK_INTERVAL;
     }
 
+    public void refreshBurning(Element element, ElementAttachment attachment, float triggerDamage,
+            @Nullable UUID sourceUuid) {
+        if (state != ReactionState.BURNING) return;
+        if (element == ElementRegistry.DENDRO.get()) {
+            stateGauge = Math.max(stateGauge, attachment.getInitialGauge());
+        }
+        stateDamage = triggerDamage > 0.0F ? triggerDamage : 1.0F;
+        stateSourceUuid = sourceUuid;
+    }
+
     public void startLunarCharged(double hydroGauge, double electroGauge, float triggerDamage,
                                   @Nullable UUID hydroSourceUuid, @Nullable UUID electroSourceUuid) {
+        startLunarCharged(hydroGauge, electroGauge, ElementAttachment.WEAK.getDecayPerTick(),
+                ElementAttachment.WEAK.getDecayPerTick(), triggerDamage, hydroSourceUuid, electroSourceUuid);
+    }
+
+    public void startLunarCharged(double hydroGauge, double electroGauge, double hydroDecay, double electroDecay,
+            float triggerDamage, @Nullable UUID hydroSourceUuid, @Nullable UUID electroSourceUuid) {
         clearState();
         this.state = ReactionState.LUNAR_CHARGED;
         this.stateGauge = Math.max(0.0D, hydroGauge);
@@ -230,6 +257,10 @@ public final class ElementAura implements INBTSerializable<CompoundTag> {
         this.stateDamage = triggerDamage > 0.0F ? triggerDamage : 1.0F;
         this.stateSourceUuid = hydroSourceUuid;
         this.stateSecondarySourceUuid = electroSourceUuid;
+        this.stateDecayPerTick = Math.max(0.0D, hydroDecay);
+        this.stateSecondDecayPerTick = Math.max(0.0D, electroDecay);
+        this.hydroSourceUuid = hydroSourceUuid;
+        this.electroSourceUuid = electroSourceUuid;
     }
 
     public void startElectroCharged(double hydroGauge, double electroGauge, float triggerDamage) {
@@ -237,17 +268,36 @@ public final class ElementAura implements INBTSerializable<CompoundTag> {
     }
 
     public void startElectroCharged(double hydroGauge, double electroGauge, float triggerDamage, @Nullable UUID sourceUuid) {
+        startElectroCharged(hydroGauge, electroGauge, ElementAttachment.WEAK.getDecayPerTick(),
+                ElementAttachment.WEAK.getDecayPerTick(), triggerDamage, sourceUuid, sourceUuid, sourceUuid);
+    }
+
+    public void startElectroCharged(double hydroGauge, double electroGauge, double hydroDecay, double electroDecay,
+            float triggerDamage, @Nullable UUID sourceUuid, @Nullable UUID hydroSourceUuid,
+            @Nullable UUID electroSourceUuid) {
         clearState();
         this.state = ReactionState.ELECTRO_CHARGED;
         this.stateGauge = Math.max(0.0D, hydroGauge);
         this.stateSecondGauge = Math.max(0.0D, electroGauge);
         this.stateDamage = triggerDamage > 0.0F ? triggerDamage : 1.0F;
         this.stateSourceUuid = sourceUuid;
+        this.stateDecayPerTick = Math.max(0.0D, hydroDecay);
+        this.stateSecondDecayPerTick = Math.max(0.0D, electroDecay);
+        this.hydroSourceUuid = hydroSourceUuid;
+        this.electroSourceUuid = electroSourceUuid;
         this.stateTickTimer = ELECTRO_CHARGED_TICK_INTERVAL;
     }
 
     public void refreshElectroChargedSide(Element element, ElementAttachment attachment) {
         refreshElectroChargedSide(element, attachment, null);
+    }
+
+    public void promoteToLunarCharged() {
+        if (state != ReactionState.ELECTRO_CHARGED) return;
+        state = ReactionState.LUNAR_CHARGED;
+        stateSourceUuid = hydroSourceUuid;
+        stateSecondarySourceUuid = electroSourceUuid;
+        pendingElectroChargedTick = false;
     }
 
     public void refreshElectroChargedSide(Element element, ElementAttachment attachment, @Nullable UUID sourceUuid) {
@@ -257,14 +307,32 @@ public final class ElementAura implements INBTSerializable<CompoundTag> {
         double initial = attachment.getInitialGauge();
         if (element == ElementRegistry.HYDRO.get()) {
             stateGauge = Math.max(stateGauge, initial);
+            if (sourceUuid != null) hydroSourceUuid = sourceUuid;
             if (sourceUuid != null && state == ReactionState.LUNAR_CHARGED) {
                 stateSourceUuid = sourceUuid;
             }
         } else if (element == ElementRegistry.ELECTRO.get()) {
             stateSecondGauge = Math.max(stateSecondGauge, initial);
+            if (sourceUuid != null) electroSourceUuid = sourceUuid;
             if (sourceUuid != null && state == ReactionState.LUNAR_CHARGED) {
                 stateSecondarySourceUuid = sourceUuid;
             }
+        }
+        if (state == ReactionState.ELECTRO_CHARGED && sourceUuid != null) {
+            stateSourceUuid = sourceUuid;
+        }
+    }
+
+    public void finishElectroCharged() {
+        if (state != ReactionState.ELECTRO_CHARGED && state != ReactionState.LUNAR_CHARGED) return;
+        boolean keepHydro = stateGauge > stateSecondGauge;
+        double residual = keepHydro ? stateGauge : stateSecondGauge;
+        double decay = keepHydro ? stateDecayPerTick : stateSecondDecayPerTick;
+        UUID source = keepHydro ? hydroSourceUuid : electroSourceUuid;
+        clearState();
+        if (residual > 1.0E-6D) {
+            setElementResidual(keepHydro ? ElementRegistry.HYDRO.get() : ElementRegistry.ELECTRO.get(), residual, decay);
+            elementSourceUuid = source;
         }
     }
 
@@ -318,9 +386,12 @@ public final class ElementAura implements INBTSerializable<CompoundTag> {
         this.stateGauge = 0.0D;
         this.stateSecondGauge = 0.0D;
         this.stateDecayPerTick = 0.0D;
+        this.stateSecondDecayPerTick = 0.0D;
         this.stateDamage = 0.0F;
         this.stateSourceUuid = null;
         this.stateSecondarySourceUuid = null;
+        this.hydroSourceUuid = null;
+        this.electroSourceUuid = null;
         this.stateTickTimer = 0;
         this.pendingBurningTick = false;
         this.pendingElectroChargedTick = false;
@@ -374,6 +445,12 @@ public final class ElementAura implements INBTSerializable<CompoundTag> {
                 }
             }
             case ELECTRO_CHARGED -> {
+                decayChargedGauges();
+                if (stateGauge <= 1.0E-6D || stateSecondGauge <= 1.0E-6D) {
+                    finishElectroCharged();
+                    changed = true;
+                    break;
+                }
                 stateTickTimer--;
                 if (stateTickTimer <= 0) {
                     stateTickTimer = ELECTRO_CHARGED_TICK_INTERVAL;
@@ -381,7 +458,11 @@ public final class ElementAura implements INBTSerializable<CompoundTag> {
                 }
             }
             case LUNAR_CHARGED -> {
-                // 月感电的周期攻击与元素量消耗由雷暴云负责
+                decayChargedGauges();
+                if (stateGauge <= 1.0E-6D || stateSecondGauge <= 1.0E-6D) {
+                    finishElectroCharged();
+                    changed = true;
+                }
             }
         }
 
@@ -389,7 +470,21 @@ public final class ElementAura implements INBTSerializable<CompoundTag> {
     }
 
     public boolean tryPassIcd(Element element, long gameTime, int intervalTicks, int hitCount) {
-        IcdState icd = icdStates.computeIfAbsent(element, key -> new IcdState());
+        return tryPassIcd(element, null, "default", gameTime, intervalTicks, hitCount, true);
+    }
+
+    private void decayChargedGauges() {
+        stateGauge = Math.max(0.0D, stateGauge - stateDecayPerTick);
+        stateSecondGauge = Math.max(0.0D, stateSecondGauge - stateSecondDecayPerTick);
+    }
+
+    public boolean tryPassIcd(Element element, @Nullable UUID source, String group, long gameTime,
+            int intervalTicks, int hitCount, boolean countHit) {
+        if (icdStates.size() > 64) {
+            icdStates.entrySet().removeIf(entry -> gameTime - entry.getValue().lastSeenTime > 1200L);
+        }
+        IcdState icd = icdStates.computeIfAbsent(new IcdKey(element, source, group), key -> new IcdState());
+        icd.lastSeenTime = gameTime;
         if (!icd.used) {
             icd.used = true;
             icd.lastApplyTime = gameTime;
@@ -397,8 +492,8 @@ public final class ElementAura implements INBTSerializable<CompoundTag> {
             return true;
         }
 
-        icd.hitsSinceApply++;
-        if (gameTime - icd.lastApplyTime >= intervalTicks || icd.hitsSinceApply >= hitCount) {
+        if (countHit) icd.hitsSinceApply++;
+        if (gameTime - icd.lastApplyTime >= intervalTicks || (countHit && icd.hitsSinceApply >= hitCount)) {
             icd.lastApplyTime = gameTime;
             icd.hitsSinceApply = 0;
             return true;
@@ -431,6 +526,12 @@ public final class ElementAura implements INBTSerializable<CompoundTag> {
 
         if (state != null) {
             tag.putString(TAG_STATE, state.getId());
+            if (state == ReactionState.ELECTRO_CHARGED || state == ReactionState.LUNAR_CHARGED) {
+                tag.putDouble(TAG_STATE_DECAY, stateDecayPerTick);
+                tag.putDouble(TAG_STATE_SECOND_DECAY, stateSecondDecayPerTick);
+                if (hydroSourceUuid != null) tag.putUUID(TAG_HYDRO_SOURCE, hydroSourceUuid);
+                if (electroSourceUuid != null) tag.putUUID(TAG_ELECTRO_SOURCE, electroSourceUuid);
+            }
             switch (state) {
                 case QUICKEN -> {
                     tag.putInt(TAG_STATE_TICKS, stateRemainingTicks);
@@ -548,12 +649,25 @@ public final class ElementAura implements INBTSerializable<CompoundTag> {
                     }
                 }
             }
+            if (state == ReactionState.ELECTRO_CHARGED || state == ReactionState.LUNAR_CHARGED) {
+                stateDecayPerTick = tag.contains(TAG_STATE_DECAY)
+                        ? Math.max(0.0D, tag.getDouble(TAG_STATE_DECAY)) : ElementAttachment.WEAK.getDecayPerTick();
+                stateSecondDecayPerTick = tag.contains(TAG_STATE_SECOND_DECAY)
+                        ? Math.max(0.0D, tag.getDouble(TAG_STATE_SECOND_DECAY)) : ElementAttachment.WEAK.getDecayPerTick();
+                hydroSourceUuid = tag.hasUUID(TAG_HYDRO_SOURCE) ? tag.getUUID(TAG_HYDRO_SOURCE) : stateSourceUuid;
+                electroSourceUuid = tag.hasUUID(TAG_ELECTRO_SOURCE) ? tag.getUUID(TAG_ELECTRO_SOURCE)
+                        : (state == ReactionState.LUNAR_CHARGED ? stateSecondarySourceUuid : stateSourceUuid);
+            }
         }
+    }
+
+    private record IcdKey(Element element, @Nullable UUID source, String group) {
     }
 
     private static final class IcdState {
         private boolean used;
         private long lastApplyTime;
+        private long lastSeenTime;
         private int hitsSinceApply;
     }
 }

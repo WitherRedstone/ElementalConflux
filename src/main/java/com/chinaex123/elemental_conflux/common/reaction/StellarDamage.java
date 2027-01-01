@@ -28,9 +28,7 @@ public final class StellarDamage {
 
     /** 暴击区（星烁公式）：1 + 暴击伤害 × 暴击率 */
     public static double critZone(@Nullable Entity source) {
-        double critDamage = Math.max(0.0D, ElementalStats.getCritDmg(source));
-        double critRate = Math.max(0.0D, ElementalStats.getCritRate(source));
-        return 1.0D + critDamage * critRate;
+        return DamageFormula.expectedCrit(ElementalStats.getCritRate(source), ElementalStats.getCritDmg(source));
     }
 
     public static float component(@Nullable Entity source, LivingEntity target, Element element,

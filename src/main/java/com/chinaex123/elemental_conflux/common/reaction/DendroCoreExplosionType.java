@@ -13,8 +13,7 @@ public enum DendroCoreExplosionType {
     HYPERBLOOM(ElementReaction.HYPERBLOOM, 3.0F, 1.0D, 1.35F, "hyperbloom_explosion"),
     BURGEON(ElementReaction.BURGEON, 3.0F, 5.0D, 1.25F, "burgeon_explosion");
 
-    /** 送入原版受伤流程的 MC 基础伤害，之后由护甲/抗性/附魔结算，再进入绽放公式 */
-    public static final float BASE_DAMAGE = 2.0F;
+    public static final float BASE_DAMAGE = ReactionDamage.MC_REACTION_BASE;
     /** 玩家受到的绽放类爆炸伤害倍率 */
     public static final float PLAYER_DAMAGE_MULTIPLIER = 0.1F;
 

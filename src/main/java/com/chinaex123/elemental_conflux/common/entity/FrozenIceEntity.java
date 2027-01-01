@@ -159,10 +159,14 @@ public final class FrozenIceEntity extends Entity {
     }
 
     public void applyFormingHit(LivingEntity victim, DamageSource source, float amount) {
+        tryApplyFormingHit(victim, source, amount);
+    }
+
+    public boolean tryApplyFormingHit(LivingEntity victim, DamageSource source, float amount) {
         DamageSource previous = formingHit;
         formingHit = source;
         try {
-            victim.hurt(source, amount);
+            return victim.hurt(source, amount);
         } finally {
             formingHit = previous;
         }
@@ -198,11 +202,11 @@ public final class FrozenIceEntity extends Entity {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
-        if (level().isClientSide()) {
+        if (level().isClientSide() || amount <= 0.0F || isRemoved()) {
             return false;
         }
-        shatter();
-        return true;
+        LivingEntity victim = getTarget();
+        return victim != null && victim.hurt(source, amount);
     }
 
     @Override

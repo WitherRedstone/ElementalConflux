@@ -38,7 +38,7 @@ public interface ModAttributes {
     DeferredHolder<Attribute, Attribute> INCOMING_HEALING_BONUS = stat("incoming_healing_bonus", 0.0D, -1.0D, 100.0D);
     /** 冷却缩减：百分比，默认 0%（暂未接入玩法） */
     DeferredHolder<Attribute, Attribute> COOLDOWN_REDUCTION = stat("cooldown_reduction", 0.0D, 0.0D, 1.0D);
-    /** 护盾强效：百分比，默认 0%，提高结晶护盾厚度与持续时间 */
+    /** 护盾强效：百分比，默认 0%，提高护盾厚度，不延长持续时间 */
     DeferredHolder<Attribute, Attribute> SHIELD_STRENGTH = stat("shield_strength", 0.0D, 0.0D, 100.0D);
 
     // ===== 伤害加成 =====
