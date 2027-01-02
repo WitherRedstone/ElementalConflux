@@ -9,7 +9,7 @@ displayName="${mod_name}"
 authors="ChinaEX123"
 logoFile="logo.png"
 description='''
-Added Elemental Reaction and related mechanics.
+This mod is inspired by the elemental reactions in Genshin Impact. Its damage and reaction formulas follow Genshin Impact's elemental reaction rules.
 '''
 
 [[mixins]]

@@ -2,6 +2,8 @@
 
 [简体中文](README.md) | English
 
+This mod is inspired by the elemental reactions in Genshin Impact. Its damage and reaction formulas follow Genshin Impact's elemental reaction rules.
+
 * Elemental Conflux is an elemental reaction library for other mods. It provides seven elements—Pyro, Hydro, Anemo, Electro, Dendro, Cryo, and Geo—along with elemental application, damage calculation, reactions, shields, and visual effects.
 * Weapon, skill, equipment, and other gameplay mods can use the API to apply elements to attacks or execute a specific reaction directly. The caller selects Normal, Lunar, or Stellar mode for each call.
 * The library includes an Elemental Staff for development and testing. Element icons, damage numbers, and reaction names support Simplified Chinese and English.

@@ -66,6 +66,10 @@ public final class StellarPrismEntity extends Entity {
         return remainingTicks;
     }
 
+    public void refreshDuration() {
+        remainingTicks = LIFETIME_TICKS;
+    }
+
     public double getFieldBonus() {
         return FIELD_BASE_BONUS + (releaseRemainingTicks > 0 ? releasedBonus : 0.0D);
     }
