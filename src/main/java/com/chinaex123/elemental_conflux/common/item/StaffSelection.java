@@ -3,8 +3,9 @@ package com.chinaex123.elemental_conflux.common.item;
 import com.chinaex123.elemental_conflux.api.ElementAttachment;
 import com.chinaex123.elemental_conflux.api.ReactionMode;
 
-public record StaffSelection(int elementIndex, int amountIndex, ReactionMode mode) {
+public record StaffSelection(int elementIndex, int amountIndex, ReactionMode mode, int areaIndex) {
     public static final int ELEMENT_COUNT = 7;
+    public static final int AREA_COUNT = 4;
     private static final ElementAttachment[] AMOUNTS = {
             ElementAttachment.WEAK, ElementAttachment.MEDIUM,
             ElementAttachment.STRONG, ElementAttachment.VERY_STRONG
@@ -14,6 +15,11 @@ public record StaffSelection(int elementIndex, int amountIndex, ReactionMode mod
         if (!valid(false, elementIndex)) elementIndex = 0;
         if (!valid(true, amountIndex)) amountIndex = 0;
         if (mode == null) mode = ReactionMode.NORMAL;
+        if (!validArea(areaIndex)) areaIndex = 0;
+    }
+
+    public StaffSelection(int elementIndex, int amountIndex, ReactionMode mode) {
+        this(elementIndex, amountIndex, mode, 0);
     }
 
     public StaffSelection(int elementIndex, int amountIndex) {
@@ -28,9 +34,22 @@ public record StaffSelection(int elementIndex, int amountIndex, ReactionMode mod
         return index >= 0 && index < count(amounts);
     }
 
+    public static boolean validArea(int index) {
+        return index >= 0 && index < AREA_COUNT;
+    }
+
+    public int areaSize() {
+        return areaIndex == 0 ? 0 : areaIndex * 2 + 1;
+    }
+
     public StaffSelection choose(boolean amounts, int index) {
         if (!valid(amounts, index)) return this;
-        return amounts ? new StaffSelection(elementIndex, index, mode) : new StaffSelection(index, amountIndex, mode);
+        return amounts ? new StaffSelection(elementIndex, index, mode, areaIndex)
+                : new StaffSelection(index, amountIndex, mode, areaIndex);
+    }
+
+    public StaffSelection chooseArea(int index) {
+        return validArea(index) ? new StaffSelection(elementIndex, amountIndex, mode, index) : this;
     }
 
     public ReactionMode nextMode() {

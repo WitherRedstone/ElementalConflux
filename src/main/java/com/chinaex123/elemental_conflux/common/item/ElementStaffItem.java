@@ -27,16 +27,21 @@ import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public final class ElementStaffItem extends Item {
     private static final String ELEMENT = "elemental_conflux_staff_element";
     private static final String AMOUNT = "elemental_conflux_staff_amount";
     private static final String MODE = "elemental_conflux_staff_mode";
+    private static final String AREA = "elemental_conflux_staff_area";
     private static final double RANGE = 20.0;
+    private static final double AREA_HALF_HEIGHT = 1.5;
     private static final float BASE_DAMAGE = 1.0F;
 
     public ElementStaffItem(Properties properties) {
@@ -50,13 +55,22 @@ public final class ElementStaffItem extends Item {
             case "stellar" -> ReactionMode.STELLAR;
             default -> ReactionMode.NORMAL;
         };
-        return new StaffSelection(tag.getInt(ELEMENT), tag.getInt(AMOUNT), mode);
+        return new StaffSelection(tag.getInt(ELEMENT), tag.getInt(AMOUNT), mode, tag.getInt(AREA));
     }
 
     public static void select(ItemStack stack, boolean amounts, int index) {
         if (!StaffSelection.valid(amounts, index)) return;
         CustomData.update(DataComponents.CUSTOM_DATA, stack,
                 tag -> tag.putInt(amounts ? AMOUNT : ELEMENT, index));
+    }
+
+    public static void selectArea(ItemStack stack, int index) {
+        if (!StaffSelection.validArea(index)) return;
+        CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putInt(AREA, index));
+    }
+
+    public static Component areaName(int index) {
+        return Component.translatable("staff.elemental_conflux.area." + (StaffSelection.validArea(index) ? index : 0));
     }
 
     public static void cycleMode(ItemStack stack) {
@@ -91,8 +105,9 @@ public final class ElementStaffItem extends Item {
     public static Component summary(StaffSelection state) {
         Element element = Elements.all().get(state.elementIndex());
         return Component.translatable("staff.elemental_conflux.selection",
-                ElementTexts.elementName(element), units(state),
-                modeName(state.mode()).copy().withStyle(style -> style.withColor(modeColor(state.mode()))))
+                        ElementTexts.elementName(element), units(state),
+                        modeName(state.mode()).copy().withStyle(style -> style.withColor(modeColor(state.mode()))),
+                        areaName(state.areaIndex()))
                 .withStyle(style -> style.withColor(ElementColors.get(element)));
     }
 
@@ -104,6 +119,8 @@ public final class ElementStaffItem extends Item {
                 Component.keybind("key.sneak")).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("staff.elemental_conflux.mode_controls",
                 Component.keybind("key.elemental_conflux.reaction_mode")).withStyle(ChatFormatting.GRAY));
+        lines.add(Component.translatable("staff.elemental_conflux.area_controls",
+                Component.keybind("key.elemental_conflux.area_wheel")).withStyle(ChatFormatting.GRAY));
         lines.add(Component.translatable("staff.elemental_conflux.resource_controls",
                 Component.keybind("key.elemental_conflux.consume_resource")).withStyle(ChatFormatting.GRAY));
         super.appendHoverText(stack, context, lines, flag);
@@ -126,8 +143,9 @@ public final class ElementStaffItem extends Item {
         boolean bloomPrepared = dew != null && dew.isBloomPrepared();
         Vec3 start = player.getEyePosition();
         Vec3 end = start.add(player.getLookAngle().scale(RANGE));
-        Vec3 stop = level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER,
-                ClipContext.Fluid.NONE, player)).getLocation();
+        BlockHitResult blockHit = level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE, player));
+        Vec3 stop = blockHit.getLocation();
         Entity target = null;
         AABB search = new AABB(start, stop).inflate(0.2);
         for (Entity candidate : level.getEntities(player, search, entity -> entity.isAlive()
@@ -153,23 +171,59 @@ public final class ElementStaffItem extends Item {
         level.sendParticles(dust, stop.x, stop.y, stop.z, 9, 0.1, 0.1, 0.1, 0.02);
         level.playSound(null, player.blockPosition(), SoundEvents.AMETHYST_BLOCK_CHIME,
                 SoundSource.PLAYERS, 0.55F, 1.35F);
-        if (target instanceof DendroCoreEntity core) {
-            core.reactWithElement(element, player);
-        } else if (target instanceof LivingEntity living) {
-            if (living instanceof Player other && (!level.getServer().isPvpAllowed() || !player.canHarmPlayer(other))) return;
-            if (bloomPrepared) {
-                float damage = LunarDamage.bloomDamage(living, player, BASE_DAMAGE);
-                if (ElementalDamage.tryHurtLunar(living, ElementReaction.LUNAR_BLOOM, damage, player)) {
-                    LunarBloomDew.consumePreparedBloom(player);
-                    DendroCoreExplosionEntity.flash(living, ElementReaction.LUNAR_BLOOM, ElementColors.DENDRO);
-                    ElementDisplay.showLunarReaction(living, ElementReaction.LUNAR_BLOOM);
-                    ElementalDamage.showLunarDamage(living, ElementReaction.LUNAR_BLOOM, damage);
+        List<Entity> targets;
+        if (state.areaSize() == 0) {
+            targets = target == null ? List.of() : List.of(target);
+        } else {
+            if (target == null && blockHit.getType() == net.minecraft.world.phys.HitResult.Type.MISS) return;
+            double halfSize = state.areaSize() / 2.0;
+            AABB area = new AABB(stop, stop).inflate(halfSize, AREA_HALF_HEIGHT, halfSize);
+            targets = new ArrayList<>(level.getEntities(player, area, entity -> entity.isAlive()
+                    && !entity.isSpectator() && entity.isPickable()
+                    && (entity instanceof LivingEntity || entity instanceof DendroCoreEntity)));
+            if (target != null && !targets.contains(target)) targets.add(target);
+            targets.sort(Comparator.comparingDouble((Entity entity) -> player.distanceToSqr(entity))
+                    .thenComparingInt(Entity::getId));
+            showArea(level, stop, halfSize, dust);
+        }
+        boolean bloomHit = false;
+        boolean applicationBlocked = false;
+        for (Entity victim : targets) {
+            if (!victim.isAlive() || victim.isRemoved()) continue;
+            if (victim instanceof Player other && (!level.getServer().isPvpAllowed() || !player.canHarmPlayer(other)))
+                continue;
+            if (state.areaSize() > 0 && victim != target && !player.hasLineOfSight(victim)) continue;
+            if (victim instanceof DendroCoreEntity core) {
+                core.reactWithElement(element, player);
+            } else if (victim instanceof LivingEntity living) {
+                if (bloomPrepared) {
+                    float damage = LunarDamage.bloomDamage(living, player, BASE_DAMAGE);
+                    if (ElementalDamage.tryHurtLunar(living, ElementReaction.LUNAR_BLOOM, damage, player)) {
+                        bloomHit = true;
+                        DendroCoreExplosionEntity.flash(living, ElementReaction.LUNAR_BLOOM, ElementColors.DENDRO);
+                        ElementDisplay.showLunarReaction(living, ElementReaction.LUNAR_BLOOM);
+                        ElementalDamage.showLunarDamage(living, ElementReaction.LUNAR_BLOOM, damage);
+                    }
+                } else {
+                    boolean applied = ElementalDamage.hurtWithElement(living, element, BASE_DAMAGE, state.attachment(), player,
+                            state.mode());
+                    applicationBlocked |= !applied;
                 }
-                return;
             }
-            boolean applied = ElementalDamage.hurtWithElement(living, element, BASE_DAMAGE, state.attachment(), player,
-                    state.mode());
-            if (!applied) player.displayClientMessage(Component.translatable("staff.elemental_conflux.icd"), true);
+        }
+        if (bloomHit) LunarBloomDew.consumePreparedBloom(player);
+        if (applicationBlocked)
+            player.displayClientMessage(Component.translatable("staff.elemental_conflux.icd"), true);
+    }
+
+    private static void showArea(ServerLevel level, Vec3 center, double halfSize, DustParticleOptions dust) {
+        int segments = (int) (halfSize * 4);
+        for (int i = 0; i < segments; i++) {
+            double offset = -halfSize + halfSize * 2 * i / segments;
+            level.sendParticles(dust, center.x + offset, center.y + 0.03, center.z - halfSize, 1, 0, 0, 0, 0);
+            level.sendParticles(dust, center.x + halfSize, center.y + 0.03, center.z + offset, 1, 0, 0, 0, 0);
+            level.sendParticles(dust, center.x - offset, center.y + 0.03, center.z + halfSize, 1, 0, 0, 0, 0);
+            level.sendParticles(dust, center.x - halfSize, center.y + 0.03, center.z - offset, 1, 0, 0, 0, 0);
         }
     }
 }

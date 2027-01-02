@@ -27,6 +27,8 @@ public final class StaffControls {
             KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_X, "key.categories.gameplay");
     static final KeyMapping CONSUME_RESOURCE = new KeyMapping("key.elemental_conflux.consume_resource",
             KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_V, "key.categories.gameplay");
+    static final KeyMapping AREA_WHEEL = new KeyMapping("key.elemental_conflux.area_wheel",
+            KeyConflictContext.IN_GAME, InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, "key.categories.gameplay");
 
     @EventBusSubscriber(modid = ElementalConflux.MODID, value = Dist.CLIENT)
     public static final class Registration {
@@ -35,6 +37,7 @@ public final class StaffControls {
             event.register(WHEEL);
             event.register(REACTION_MODE);
             event.register(CONSUME_RESOURCE);
+            event.register(AREA_WHEEL);
         }
     }
 
@@ -47,11 +50,15 @@ public final class StaffControls {
         while (REACTION_MODE.consumeClick()) modePressed = true;
         boolean resourcePressed = false;
         while (CONSUME_RESOURCE.consumeClick()) resourcePressed = true;
-        if ((!resourcePressed && !modePressed && (!pressed || !WHEEL.isDown())) || mc.screen != null || !mc.isWindowActive() || mc.player == null
+        boolean areaPressed = false;
+        while (AREA_WHEEL.consumeClick()) areaPressed = true;
+        if ((!areaPressed && !resourcePressed && !modePressed && (!pressed || !WHEEL.isDown())) || mc.screen != null || !mc.isWindowActive() || mc.player == null
                 || !mc.player.isAlive() || mc.player.isSpectator()) return;
         for (InteractionHand hand : InteractionHand.values()) {
             if (mc.player.getItemInHand(hand).getItem() instanceof ElementStaffItem) {
-                if (resourcePressed) {
+                if (areaPressed) {
+                    mc.setScreen(new StaffWheelScreen(hand, StaffWheelScreen.WheelType.AREA, mc.player));
+                } else if (resourcePressed) {
                     PacketDistributor.sendToServer(new StaffResourcePayload(hand == InteractionHand.OFF_HAND,
                             mc.player.getInventory().selected));
                 } else if (modePressed) {
