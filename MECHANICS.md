@@ -300,12 +300,6 @@ c > 3.2：        186 tick（9.3 秒）
 - `ElementShields`：授予、查询、清除元素护盾。
 - `LunarDamage` / `StellarDamage`：专用伤害公式；草露、辉映供后续技能系统扩展。
 
-## 参考与实现边界
-
-精通曲线、反应倍率、激化加值结构和抗性分段参考 [KQM 伤害公式](https://library.keqingmains.com/combat-mechanics/damage/damage-formula)与 [KQM 剧变反应说明](https://library.keqingmains.com/combat-mechanics/elemental-effects/transformative-reactions)。固定反应基数、MC 防御适配、冻结控制与特殊反应机制为本模组的实现选择。
-
-尚未完整实现角色等级系统、天赋倍率体系、复杂多元素共存/藏元素、角色技能、属性面板、装备联动与完整元素充能循环。本文列出的公式描述模组自身行为，不应作为原神伤害计算器使用。
-
 ## 开发验证
 
 `./gradlew build`（Windows 使用 `gradlew.bat build`）会编译打包，并运行不需要启动游戏的伤害公式回归检查。
