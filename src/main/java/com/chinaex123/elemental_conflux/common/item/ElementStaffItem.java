@@ -2,7 +2,12 @@ package com.chinaex123.elemental_conflux.common.item;
 
 import com.chinaex123.elemental_conflux.api.*;
 import com.chinaex123.elemental_conflux.client.element.Element;
+import com.chinaex123.elemental_conflux.common.attachment.LunarBloomDew;
 import com.chinaex123.elemental_conflux.common.entity.DendroCoreEntity;
+import com.chinaex123.elemental_conflux.common.entity.DendroCoreExplosionEntity;
+import com.chinaex123.elemental_conflux.common.init.ModAttachments;
+import com.chinaex123.elemental_conflux.common.reaction.ElementReaction;
+import com.chinaex123.elemental_conflux.common.reaction.LunarDamage;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -117,6 +122,8 @@ public final class ElementStaffItem extends Item {
 
     private static void cast(ServerLevel level, Player player, StaffSelection state) {
         Element element = Elements.all().get(state.elementIndex());
+        LunarBloomDew dew = player.getExistingDataOrNull(ModAttachments.LUNAR_BLOOM_DEW);
+        boolean bloomPrepared = dew != null && dew.isBloomPrepared();
         Vec3 start = player.getEyePosition();
         Vec3 end = start.add(player.getLookAngle().scale(RANGE));
         Vec3 stop = level.clip(new ClipContext(start, end, ClipContext.Block.COLLIDER,
@@ -132,7 +139,8 @@ public final class ElementStaffItem extends Item {
             stop = point;
             target = candidate;
         }
-        int rgb = ElementColors.get(element);
+        int rgb = bloomPrepared && !(target instanceof DendroCoreEntity)
+                ? ElementColors.DENDRO : ElementColors.get(element);
         Vector3f color = new Vector3f((rgb >> 16 & 255) / 255F, (rgb >> 8 & 255) / 255F, (rgb & 255) / 255F);
         DustParticleOptions dust = new DustParticleOptions(color, 0.85F);
         Vec3 tip = start.add(player.getLookAngle().scale(0.5)).add(0, -0.22, 0);
@@ -149,6 +157,16 @@ public final class ElementStaffItem extends Item {
             core.reactWithElement(element, player);
         } else if (target instanceof LivingEntity living) {
             if (living instanceof Player other && (!level.getServer().isPvpAllowed() || !player.canHarmPlayer(other))) return;
+            if (bloomPrepared) {
+                float damage = LunarDamage.bloomDamage(living, player, BASE_DAMAGE);
+                if (ElementalDamage.tryHurtLunar(living, ElementReaction.LUNAR_BLOOM, damage, player)) {
+                    LunarBloomDew.consumePreparedBloom(player);
+                    DendroCoreExplosionEntity.flash(living, ElementReaction.LUNAR_BLOOM, ElementColors.DENDRO);
+                    ElementDisplay.showLunarReaction(living, ElementReaction.LUNAR_BLOOM);
+                    ElementalDamage.showLunarDamage(living, ElementReaction.LUNAR_BLOOM, damage);
+                }
+                return;
+            }
             boolean applied = ElementalDamage.hurtWithElement(living, element, BASE_DAMAGE, state.attachment(), player,
                     state.mode());
             if (!applied) player.displayClientMessage(Component.translatable("staff.elemental_conflux.icd"), true);

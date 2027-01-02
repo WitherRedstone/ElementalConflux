@@ -85,6 +85,7 @@ public final class ModAttachments {
             buf.writeVarInt(dew.getDew());
             buf.writeVarInt(dew.getRemainingTicks());
             buf.writeBoolean(dew.isActive());
+            buf.writeBoolean(dew.isBloomPrepared());
         }
 
         @Override
@@ -92,7 +93,7 @@ public final class ModAttachments {
         public LunarBloomDew read(IAttachmentHolder holder, RegistryFriendlyByteBuf buf,
                 @Nullable LunarBloomDew previousValue) {
             LunarBloomDew dew = previousValue != null ? previousValue : new LunarBloomDew();
-            dew.applySync(buf.readVarInt(), buf.readVarInt(), buf.readBoolean());
+            dew.applySync(buf.readVarInt(), buf.readVarInt(), buf.readBoolean(), buf.readBoolean());
             return dew;
         }
 
@@ -155,6 +156,7 @@ public final class ModAttachments {
             if (key != null) {
                 buf.writeResourceLocation(key);
                 buf.writeFloat(shield.getAmount());
+                buf.writeVarInt(shield.getRemainingTicks());
             }
         }
 
@@ -165,10 +167,12 @@ public final class ModAttachments {
                 return null;
             }
             Element element = ElementRegistry.REGISTRY.get(buf.readResourceLocation());
+            float amount = buf.readFloat();
+            int remainingTicks = buf.readVarInt();
             if (element == null) {
                 return null;
             }
-            return new ElementShield(element, buf.readFloat(), 1);
+            return new ElementShield(element, amount, remainingTicks);
         }
 
         @Override

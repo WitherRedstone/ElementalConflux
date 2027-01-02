@@ -28,16 +28,19 @@ public record StaffResourcePayload(boolean offhand, int slot) implements CustomP
     }
 
     public void apply(Player player) {
-        if (player.isSpectator() || !player.isAlive()) return;
+        if (player.level().isClientSide() || player.isSpectator() || !player.isAlive()) return;
         if (!offhand && player.getInventory().selected != slot) return;
         ItemStack stack = player.getItemInHand(offhand ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND);
         if (!(stack.getItem() instanceof ElementStaffItem)) return;
 
         switch (ElementStaffItem.read(stack).mode()) {
             case LUNAR -> {
-                if (LunarBloomDew.consumeDew(player, 1)) {
+                LunarBloomDew dew = player.getExistingDataOrNull(ModAttachments.LUNAR_BLOOM_DEW);
+                if (dew != null && dew.isBloomPrepared()) {
+                    showUnavailable(player, "staff.elemental_conflux.bloom_already_prepared");
+                } else if (LunarBloomDew.prepareBloom(player)) {
                     int remaining = player.getData(ModAttachments.LUNAR_BLOOM_DEW).getDew();
-                    player.displayClientMessage(Component.translatable("staff.elemental_conflux.dew_consumed",
+                    player.displayClientMessage(Component.translatable("staff.elemental_conflux.bloom_prepared",
                             remaining, LunarBloomDew.MAX_DEW).withStyle(ChatFormatting.GREEN), true);
                 } else {
                     showUnavailable(player, "staff.elemental_conflux.dew_empty");

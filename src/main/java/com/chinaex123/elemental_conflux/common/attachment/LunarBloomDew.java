@@ -16,11 +16,13 @@ public final class LunarBloomDew implements INBTSerializable<CompoundTag> {
     private static final String TAG_ACTIVE = "active";
     private static final String TAG_REMAINING_TICKS = "remaining_ticks";
     private static final String TAG_GRANT_TIMER = "grant_timer";
+    private static final String TAG_BLOOM_PREPARED = "bloom_prepared";
 
     private boolean active;
     private int remainingTicks;
     private int grantTimer;
     private int dew;
+    private boolean bloomPrepared;
     private boolean dirty;
 
     public int getDew() {
@@ -33,6 +35,27 @@ public final class LunarBloomDew implements INBTSerializable<CompoundTag> {
 
     public int getRemainingTicks() {
         return remainingTicks;
+    }
+
+    public boolean isBloomPrepared() {
+        return bloomPrepared;
+    }
+
+    public boolean prepareBloom() {
+        if (bloomPrepared || !consumeDew(1)) {
+            return false;
+        }
+        bloomPrepared = true;
+        return true;
+    }
+
+    public boolean consumePreparedBloom() {
+        if (!bloomPrepared) {
+            return false;
+        }
+        bloomPrepared = false;
+        dirty = true;
+        return true;
     }
 
     public boolean consumeDew(int count) {
@@ -81,10 +104,39 @@ public final class LunarBloomDew implements INBTSerializable<CompoundTag> {
         }
     }
 
+    public static boolean prepareBloom(LivingEntity entity) {
+        if (entity.level().isClientSide()) {
+            return false;
+        }
+        LunarBloomDew state = entity.getExistingDataOrNull(ModAttachments.LUNAR_BLOOM_DEW);
+        if (state == null || !state.prepareBloom()) {
+            return false;
+        }
+        state.sync(entity);
+        return true;
+    }
+
+    public static boolean consumePreparedBloom(LivingEntity entity) {
+        if (entity.level().isClientSide()) {
+            return false;
+        }
+        LunarBloomDew state = entity.getExistingDataOrNull(ModAttachments.LUNAR_BLOOM_DEW);
+        if (state == null || !state.consumePreparedBloom()) {
+            return false;
+        }
+        state.sync(entity);
+        return true;
+    }
+
     public void applySync(int dew, int remainingTicks, boolean active) {
+        applySync(dew, remainingTicks, active, false);
+    }
+
+    public void applySync(int dew, int remainingTicks, boolean active, boolean bloomPrepared) {
         this.dew = Math.clamp(dew, 0, MAX_DEW);
         this.remainingTicks = Math.max(0, remainingTicks);
         this.active = active;
+        this.bloomPrepared = bloomPrepared;
         this.dirty = false;
     }
 
@@ -95,12 +147,14 @@ public final class LunarBloomDew implements INBTSerializable<CompoundTag> {
         tag.putBoolean(TAG_ACTIVE, active);
         tag.putInt(TAG_REMAINING_TICKS, remainingTicks);
         tag.putInt(TAG_GRANT_TIMER, grantTimer);
+        tag.putBoolean(TAG_BLOOM_PREPARED, bloomPrepared);
         return tag;
     }
 
     @Override
     public void deserializeNBT(HolderLookup.Provider provider, CompoundTag tag) {
         dew = Math.clamp(tag.getInt(TAG_DEW), 0, MAX_DEW);
+        bloomPrepared = tag.getBoolean(TAG_BLOOM_PREPARED);
         remainingTicks = Math.clamp(tag.getInt(TAG_REMAINING_TICKS), 0, WINDOW_TICKS);
         active = tag.getBoolean(TAG_ACTIVE) && remainingTicks > 0;
         if (active) {

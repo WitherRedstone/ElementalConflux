@@ -2,6 +2,8 @@ package com.chinaex123.elemental_conflux.client;
 
 import com.chinaex123.elemental_conflux.ElementalConflux;
 import com.chinaex123.elemental_conflux.api.ElementColors;
+import com.chinaex123.elemental_conflux.api.ElementTexts;
+import com.chinaex123.elemental_conflux.common.attachment.ElementShield;
 import com.chinaex123.elemental_conflux.common.attachment.LunarBloomDew;
 import com.chinaex123.elemental_conflux.common.attachment.StellarRadiance;
 import com.chinaex123.elemental_conflux.common.init.ModAttachments;
@@ -35,8 +37,9 @@ public final class LunarHud {
         }
         LunarBloomDew dew = player.getExistingDataOrNull(ModAttachments.LUNAR_BLOOM_DEW);
         Component dewText = null;
-        if (dew != null && (dew.isActive() || dew.getDew() > 0)) {
-            dewText = Component.translatable("message.elemental_conflux.dew_hud",
+        if (dew != null && (dew.isActive() || dew.getDew() > 0 || dew.isBloomPrepared())) {
+            dewText = Component.translatable(dew.isBloomPrepared()
+                            ? "message.elemental_conflux.dew_hud_prepared" : "message.elemental_conflux.dew_hud",
                     dew.getDew(), LunarBloomDew.MAX_DEW);
         }
         StellarRadiance radiance = player.getExistingDataOrNull(ModAttachments.STELLAR_RADIANCE);
@@ -48,15 +51,22 @@ public final class LunarHud {
             radianceText = Component.translatable("message.elemental_conflux.radiance_hud",
                     Component.translatable(reactionKey), seconds);
         }
-        if (dewText == null && radianceText == null) return;
+        ElementShield shield = player.getExistingDataOrNull(ModAttachments.ELEMENT_SHIELD);
+        Component shieldText = null;
+        if (shield != null && shield.isActive() && shield.getElement() != null) {
+            shieldText = Component.translatable("message.elemental_conflux.shield_hud",
+                    ElementTexts.elementName(shield.getElement()), Math.ceilDiv(shield.getRemainingTicks(), 20));
+        }
+        if (dewText == null && radianceText == null && shieldText == null) return;
 
         var graphics = event.getGuiGraphics();
         var font = minecraft.font;
         int screenWidth = minecraft.getWindow().getGuiScaledWidth();
         int screenHeight = minecraft.getWindow().getGuiScaledHeight();
-        int rows = (dewText != null ? 1 : 0) + (radianceText != null ? 1 : 0);
+        int rows = (dewText != null ? 1 : 0) + (radianceText != null ? 1 : 0) + (shieldText != null ? 1 : 0);
         int textWidth = Math.max(dewText == null ? 0 : font.width(dewText),
                 radianceText == null ? 0 : font.width(radianceText));
+        textWidth = Math.max(textWidth, shieldText == null ? 0 : font.width(shieldText));
         int width = ACCENT_WIDTH + PADDING_HORIZONTAL * 2 + textWidth;
         int rowHeight = font.lineHeight + PADDING_VERTICAL * 2;
         int height = rows * rowHeight + (rows - 1) * SPACING;
@@ -68,6 +78,10 @@ public final class LunarHud {
         }
         if (radianceText != null) {
             drawPanel(graphics, font, radianceText, x, y, RADIANCE_COLOR);
+            y += rowHeight + SPACING;
+        }
+        if (shieldText != null) {
+            drawPanel(graphics, font, shieldText, x, y, ElementColors.get(shield.getElement()));
         }
     }
 

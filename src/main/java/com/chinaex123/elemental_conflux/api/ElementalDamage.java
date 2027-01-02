@@ -184,8 +184,13 @@ public final class ElementalDamage {
     }
 
     public static void hurtLunar(LivingEntity target, ElementReaction reaction, float amount, @Nullable Entity attacker) {
-        if (target.level().isClientSide() || amount <= 0.0F) {
-            return;
+        tryHurtLunar(target, reaction, amount, attacker);
+    }
+
+    public static boolean tryHurtLunar(LivingEntity target, ElementReaction reaction, float amount,
+            @Nullable Entity attacker) {
+        if (target.level().isClientSide() || amount <= 0.0F || !Float.isFinite(amount)) {
+            return false;
         }
         ResourceLocation id = switch (reaction) {
             case LUNAR_CHARGED -> ElementalConflux.id("lunar_charged");
@@ -195,7 +200,7 @@ public final class ElementalDamage {
         };
         ResourceKey<DamageType> key = ResourceKey.create(Registries.DAMAGE_TYPE, id);
         DamageSource source = target.damageSources().source(key, attacker);
-        target.hurt(source, amount);
+        return target.hurt(source, amount);
     }
 
     public static void showLunarDamage(LivingEntity target, ElementReaction reaction, float amount) {

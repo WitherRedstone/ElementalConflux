@@ -3,10 +3,9 @@ package com.chinaex123.elemental_conflux.common.event;
 import com.chinaex123.elemental_conflux.ElementalConflux;
 import com.chinaex123.elemental_conflux.api.ElementColors;
 import com.chinaex123.elemental_conflux.api.ElementalDamage;
-import com.chinaex123.elemental_conflux.common.attachment.ElementShield;
 import com.chinaex123.elemental_conflux.client.element.Element;
+import com.chinaex123.elemental_conflux.common.attachment.ElementShield;
 import com.chinaex123.elemental_conflux.common.init.ModAttachments;
-
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -65,6 +64,9 @@ public final class ElementShieldEvents {
         if (!shield.tick()) {
             living.syncData(ModAttachments.ELEMENT_SHIELD);
             return;
+        }
+        if (shield.getRemainingTicks() % 20 == 0) {
+            living.syncData(ModAttachments.ELEMENT_SHIELD);
         }
 
         if (living.tickCount % 10 == 0 && living.level() instanceof ServerLevel serverLevel) {
