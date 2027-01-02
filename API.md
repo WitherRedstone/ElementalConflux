@@ -1,5 +1,7 @@
 # 元素汇流：API 接入
 
+简体中文 | [English](API.en.md)
+
 本库提供元素、附着状态、伤害结算和反应效果。武器、技能、装备和反应解锁条件由接入模组决定。调用时可以逐次指定普通、月曜或星烁模式，没有全局环境开关。
 
 本文中的代码片段假定已有 `LivingEntity target` 和攻击来源 `Entity attacker`，并且正在服务端执行。数值和机制详见 [MECHANICS.md](MECHANICS.md)。
