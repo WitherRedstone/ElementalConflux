@@ -1,7 +1,7 @@
 package com.chinaex123.elemental_conflux.api;
 
 import com.chinaex123.elemental_conflux.client.element.Element;
-import com.chinaex123.elemental_conflux.common.init.ModAttributes;
+import com.chinaex123.elemental_conflux.common.init.ECAttributes;
 import net.minecraft.core.Holder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -21,57 +21,57 @@ public final class ElementalStats {
     }
 
     public static double getMaxHp(@Nullable Entity entity) {
-        return get(entity, ModAttributes.MAX_HP);
+        return get(entity, ECAttributes.MAX_HP);
     }
 
     public static double getAtk(@Nullable Entity entity) {
-        return get(entity, ModAttributes.ATK);
+        return get(entity, ECAttributes.ATK);
     }
 
     public static double getDef(@Nullable Entity entity) {
-        return get(entity, ModAttributes.DEF);
+        return get(entity, ECAttributes.DEF);
     }
 
     public static double getElementalMastery(@Nullable Entity entity) {
-        return get(entity, ModAttributes.ELEMENTAL_MASTERY);
+        return get(entity, ECAttributes.ELEMENTAL_MASTERY);
     }
 
     public static double getCritRate(@Nullable Entity entity) {
-        return get(entity, ModAttributes.CRIT_RATE);
+        return get(entity, ECAttributes.CRIT_RATE);
     }
 
     public static double getCritDmg(@Nullable Entity entity) {
-        return get(entity, ModAttributes.CRIT_DMG);
+        return get(entity, ECAttributes.CRIT_DMG);
     }
 
     public static double getEnergyRecharge(@Nullable Entity entity) {
-        return get(entity, ModAttributes.ENERGY_RECHARGE);
+        return get(entity, ECAttributes.ENERGY_RECHARGE);
     }
 
     public static double getHealingBonus(@Nullable Entity entity) {
-        return get(entity, ModAttributes.HEALING_BONUS);
+        return get(entity, ECAttributes.HEALING_BONUS);
     }
 
     public static double getIncomingHealingBonus(@Nullable Entity entity) {
-        return get(entity, ModAttributes.INCOMING_HEALING_BONUS);
+        return get(entity, ECAttributes.INCOMING_HEALING_BONUS);
     }
 
     public static double getCooldownReduction(@Nullable Entity entity) {
-        return get(entity, ModAttributes.COOLDOWN_REDUCTION);
+        return get(entity, ECAttributes.COOLDOWN_REDUCTION);
     }
 
     public static double getShieldStrength(@Nullable Entity entity) {
-        return get(entity, ModAttributes.SHIELD_STRENGTH);
+        return get(entity, ECAttributes.SHIELD_STRENGTH);
     }
 
     public static double getTransformativeReactionBonus(@Nullable Entity entity) {
-        return get(entity, ModAttributes.TRANSFORMATIVE_REACTION_BONUS);
+        return get(entity, ECAttributes.TRANSFORMATIVE_REACTION_BONUS);
     }
 
     public static double getDmgBonus(@Nullable Entity entity, @Nullable Element element) {
-        double bonus = get(entity, ModAttributes.DMG_BONUS);
+        double bonus = get(entity, ECAttributes.DMG_BONUS);
         if (element == null) {
-            return bonus + get(entity, ModAttributes.PHYSICAL_DMG_BONUS);
+            return bonus + get(entity, ECAttributes.PHYSICAL_DMG_BONUS);
         }
         Holder<Attribute> elementBonus = elementDmgBonusAttribute(element);
         return elementBonus == null ? bonus : bonus + get(entity, elementBonus);
@@ -79,43 +79,43 @@ public final class ElementalStats {
 
     public static double getResistance(@Nullable Entity entity, @Nullable Element element) {
         if (element == null) {
-            return get(entity, ModAttributes.PHYSICAL_RES);
+            return get(entity, ECAttributes.PHYSICAL_RES);
         }
-        double resistance = get(entity, ModAttributes.ELEMENTAL_RES);
+        double resistance = get(entity, ECAttributes.ELEMENTAL_RES);
         Holder<Attribute> elementRes = elementResistanceAttribute(element);
         return elementRes == null ? resistance : resistance + get(entity, elementRes);
     }
 
     public static double getResReduction(@Nullable Entity entity) {
-        return get(entity, ModAttributes.RES_REDUCTION);
+        return get(entity, ECAttributes.RES_REDUCTION);
     }
 
     public static double getDefMultiplier(@Nullable Entity entity) {
-        return get(entity, ModAttributes.DEF_MULTIPLIER);
+        return get(entity, ECAttributes.DEF_MULTIPLIER);
     }
 
     @Nullable
     private static Holder<Attribute> elementDmgBonusAttribute(Element element) {
         if (element == Elements.pyro()) {
-            return ModAttributes.PYRO_DMG_BONUS;
+            return ECAttributes.PYRO_DMG_BONUS;
         }
         if (element == Elements.hydro()) {
-            return ModAttributes.HYDRO_DMG_BONUS;
+            return ECAttributes.HYDRO_DMG_BONUS;
         }
         if (element == Elements.anemo()) {
-            return ModAttributes.ANEMO_DMG_BONUS;
+            return ECAttributes.ANEMO_DMG_BONUS;
         }
         if (element == Elements.electro()) {
-            return ModAttributes.ELECTRO_DMG_BONUS;
+            return ECAttributes.ELECTRO_DMG_BONUS;
         }
         if (element == Elements.dendro()) {
-            return ModAttributes.DENDRO_DMG_BONUS;
+            return ECAttributes.DENDRO_DMG_BONUS;
         }
         if (element == Elements.cryo()) {
-            return ModAttributes.CRYO_DMG_BONUS;
+            return ECAttributes.CRYO_DMG_BONUS;
         }
         if (element == Elements.geo()) {
-            return ModAttributes.GEO_DMG_BONUS;
+            return ECAttributes.GEO_DMG_BONUS;
         }
         return null;
     }
@@ -123,62 +123,62 @@ public final class ElementalStats {
     @Nullable
     private static Holder<Attribute> elementResistanceAttribute(Element element) {
         if (element == Elements.pyro()) {
-            return ModAttributes.PYRO_RES;
+            return ECAttributes.PYRO_RES;
         }
         if (element == Elements.hydro()) {
-            return ModAttributes.HYDRO_RES;
+            return ECAttributes.HYDRO_RES;
         }
         if (element == Elements.anemo()) {
-            return ModAttributes.ANEMO_RES;
+            return ECAttributes.ANEMO_RES;
         }
         if (element == Elements.electro()) {
-            return ModAttributes.ELECTRO_RES;
+            return ECAttributes.ELECTRO_RES;
         }
         if (element == Elements.dendro()) {
-            return ModAttributes.DENDRO_RES;
+            return ECAttributes.DENDRO_RES;
         }
         if (element == Elements.cryo()) {
-            return ModAttributes.CRYO_RES;
+            return ECAttributes.CRYO_RES;
         }
         if (element == Elements.geo()) {
-            return ModAttributes.GEO_RES;
+            return ECAttributes.GEO_RES;
         }
         return null;
     }
 
     public static double getBaseDmgBonus(@Nullable Entity entity) {
-        return get(entity, ModAttributes.BASE_DMG_BONUS);
+        return get(entity, ECAttributes.BASE_DMG_BONUS);
     }
 
     public static double getAdditionalDamage(@Nullable Entity entity) {
-        return get(entity, ModAttributes.ADDITIONAL_DAMAGE);
+        return get(entity, ECAttributes.ADDITIONAL_DAMAGE);
     }
 
     public static double getLunarDmgBonus(@Nullable Entity entity) {
-        return get(entity, ModAttributes.LUNAR_DMG_BONUS);
+        return get(entity, ECAttributes.LUNAR_DMG_BONUS);
     }
 
     public static double getLunarChargedDmgBonus(@Nullable Entity entity) {
-        return get(entity, ModAttributes.LUNAR_CHARGED_DMG_BONUS);
+        return get(entity, ECAttributes.LUNAR_CHARGED_DMG_BONUS);
     }
 
     public static double getLunarBloomDmgBonus(@Nullable Entity entity) {
-        return get(entity, ModAttributes.LUNAR_BLOOM_DMG_BONUS);
+        return get(entity, ECAttributes.LUNAR_BLOOM_DMG_BONUS);
     }
 
     public static double getLunarCrystallizeDmgBonus(@Nullable Entity entity) {
-        return get(entity, ModAttributes.LUNAR_CRYSTALLIZE_DMG_BONUS);
+        return get(entity, ECAttributes.LUNAR_CRYSTALLIZE_DMG_BONUS);
     }
 
     public static double getStellarBaseDmgBonus(@Nullable Entity entity) {
-        return get(entity, ModAttributes.STELLAR_BASE_DMG_BONUS);
+        return get(entity, ECAttributes.STELLAR_BASE_DMG_BONUS);
     }
 
     public static double getStellarReactionBonus(@Nullable Entity entity) {
-        return get(entity, ModAttributes.STELLAR_REACTION_BONUS);
+        return get(entity, ECAttributes.STELLAR_REACTION_BONUS);
     }
 
     public static double getStellarDmgBonus(@Nullable Entity entity) {
-        return get(entity, ModAttributes.STELLAR_DMG_BONUS);
+        return get(entity, ECAttributes.STELLAR_DMG_BONUS);
     }
 }

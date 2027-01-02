@@ -3,8 +3,8 @@ package com.chinaex123.elemental_conflux.common.entity;
 import com.chinaex123.elemental_conflux.ElementalConflux;
 import com.chinaex123.elemental_conflux.api.Elements;
 import com.chinaex123.elemental_conflux.client.element.Element;
-import com.chinaex123.elemental_conflux.common.init.ModAttributes;
-import com.chinaex123.elemental_conflux.common.init.ModEntities;
+import com.chinaex123.elemental_conflux.common.init.ECAttributes;
+import com.chinaex123.elemental_conflux.common.init.ECEntities;
 import net.minecraft.core.Holder;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -53,7 +53,7 @@ public final class StellarPrismEntity extends Entity {
     }
 
     public StellarPrismEntity(Level level, double x, double y, double z, @Nullable UUID sourceUuid) {
-        this(ModEntities.STELLAR_PRISM.get(), level);
+        this(ECEntities.STELLAR_PRISM.get(), level);
         this.sourceUuid = sourceUuid;
         setPos(x, y, z);
     }
@@ -144,14 +144,14 @@ public final class StellarPrismEntity extends Entity {
                 playersSeen.add(uuid);
                 Double applied = playerBonusApplied.get(uuid);
                 if (applied == null || Math.abs(applied - desiredBonus) > 1.0E-6D) {
-                    applyModifier(living, ModAttributes.CRYO_DMG_BONUS, cryoModifierId(), desiredBonus);
-                    applyModifier(living, ModAttributes.ELECTRO_DMG_BONUS, electroModifierId(), desiredBonus);
+                    applyModifier(living, ECAttributes.CRYO_DMG_BONUS, cryoModifierId(), desiredBonus);
+                    applyModifier(living, ECAttributes.ELECTRO_DMG_BONUS, electroModifierId(), desiredBonus);
                     playerBonusApplied.put(uuid, desiredBonus);
                 }
             } else {
                 enemiesSeen.add(uuid);
                 if (enemyResApplied.add(uuid)) {
-                    applyModifier(living, ModAttributes.PHYSICAL_RES, physicalResModifierId(), ENEMY_PHYSICAL_RES_REDUCTION);
+                    applyModifier(living, ECAttributes.PHYSICAL_RES, physicalResModifierId(), ENEMY_PHYSICAL_RES_REDUCTION);
                 }
             }
         }
@@ -162,8 +162,8 @@ public final class StellarPrismEntity extends Entity {
             }
             LivingEntity living = resolveLiving(level, uuid);
             if (living != null) {
-                removeModifier(living, ModAttributes.CRYO_DMG_BONUS, cryoModifierId());
-                removeModifier(living, ModAttributes.ELECTRO_DMG_BONUS, electroModifierId());
+                removeModifier(living, ECAttributes.CRYO_DMG_BONUS, cryoModifierId());
+                removeModifier(living, ECAttributes.ELECTRO_DMG_BONUS, electroModifierId());
             }
             affectedEntities.remove(uuid);
             return true;
@@ -174,7 +174,7 @@ public final class StellarPrismEntity extends Entity {
             }
             LivingEntity living = resolveLiving(level, uuid);
             if (living != null) {
-                removeModifier(living, ModAttributes.PHYSICAL_RES, physicalResModifierId());
+                removeModifier(living, ECAttributes.PHYSICAL_RES, physicalResModifierId());
             }
             affectedEntities.remove(uuid);
             return true;
@@ -185,14 +185,14 @@ public final class StellarPrismEntity extends Entity {
         for (UUID uuid : playerBonusApplied.keySet()) {
             LivingEntity living = resolveLiving(level, uuid);
             if (living != null) {
-                removeModifier(living, ModAttributes.CRYO_DMG_BONUS, cryoModifierId());
-                removeModifier(living, ModAttributes.ELECTRO_DMG_BONUS, electroModifierId());
+                removeModifier(living, ECAttributes.CRYO_DMG_BONUS, cryoModifierId());
+                removeModifier(living, ECAttributes.ELECTRO_DMG_BONUS, electroModifierId());
             }
         }
         for (UUID uuid : enemyResApplied) {
             LivingEntity living = resolveLiving(level, uuid);
             if (living != null) {
-                removeModifier(living, ModAttributes.PHYSICAL_RES, physicalResModifierId());
+                removeModifier(living, ECAttributes.PHYSICAL_RES, physicalResModifierId());
             }
         }
         playerBonusApplied.clear();

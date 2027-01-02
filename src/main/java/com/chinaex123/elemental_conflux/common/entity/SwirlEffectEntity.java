@@ -1,7 +1,7 @@
 package com.chinaex123.elemental_conflux.common.entity;
 
 import com.chinaex123.elemental_conflux.api.ElementColors;
-import com.chinaex123.elemental_conflux.common.init.ModEntities;
+import com.chinaex123.elemental_conflux.common.init.ECEntities;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -36,7 +36,7 @@ public final class SwirlEffectEntity extends Entity {
     }
 
     public SwirlEffectEntity(Level level, LivingEntity target, float radius, int color) {
-        this(ModEntities.SWIRL_EFFECT.get(), level);
+        this(ECEntities.SWIRL_EFFECT.get(), level);
         this.target = target;
         this.targetUuid = target.getUUID();
         setRadius(radius);

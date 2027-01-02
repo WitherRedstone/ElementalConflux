@@ -5,7 +5,7 @@ import com.chinaex123.elemental_conflux.api.ElementColors;
 import com.chinaex123.elemental_conflux.api.ElementalDamage;
 import com.chinaex123.elemental_conflux.client.element.Element;
 import com.chinaex123.elemental_conflux.common.attachment.ElementShield;
-import com.chinaex123.elemental_conflux.common.init.ModAttachments;
+import com.chinaex123.elemental_conflux.common.init.ECAttachments;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -25,7 +25,7 @@ public final class ElementShieldEvents {
             return;
         }
 
-        ElementShield shield = entity.getExistingDataOrNull(ModAttachments.ELEMENT_SHIELD);
+        ElementShield shield = entity.getExistingDataOrNull(ECAttachments.ELEMENT_SHIELD);
         if (shield == null || !shield.isActive()) {
             return;
         }
@@ -39,7 +39,7 @@ public final class ElementShieldEvents {
         Element damageElement = ElementalDamage.getElement(event.getSource());
         float remaining = shield.absorb(damage, damageElement);
         event.setNewDamage(remaining);
-        entity.syncData(ModAttachments.ELEMENT_SHIELD);
+        entity.syncData(ECAttachments.ELEMENT_SHIELD);
 
         if (remaining < damage && shieldElement != null && entity.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(
@@ -56,17 +56,17 @@ public final class ElementShieldEvents {
             return;
         }
 
-        ElementShield shield = living.getExistingDataOrNull(ModAttachments.ELEMENT_SHIELD);
+        ElementShield shield = living.getExistingDataOrNull(ECAttachments.ELEMENT_SHIELD);
         if (shield == null || !shield.isActive()) {
             return;
         }
 
         if (!shield.tick()) {
-            living.syncData(ModAttachments.ELEMENT_SHIELD);
+            living.syncData(ECAttachments.ELEMENT_SHIELD);
             return;
         }
         if (shield.getRemainingTicks() % 20 == 0) {
-            living.syncData(ModAttachments.ELEMENT_SHIELD);
+            living.syncData(ECAttachments.ELEMENT_SHIELD);
         }
 
         if (living.tickCount % 10 == 0 && living.level() instanceof ServerLevel serverLevel) {

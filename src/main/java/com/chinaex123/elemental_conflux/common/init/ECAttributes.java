@@ -14,7 +14,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 import java.util.List;
 
-public interface ModAttributes {
+public interface ECAttributes {
     DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(Registries.ATTRIBUTE, ElementalConflux.MODID);
 
     // ===== 基础面板 =====
@@ -117,7 +117,7 @@ public interface ModAttributes {
 
     static void register(IEventBus modEventBus) {
         ATTRIBUTES.register(modEventBus);
-        modEventBus.addListener(ModAttributes::onEntityAttributeModification);
+        modEventBus.addListener(ECAttributes::onEntityAttributeModification);
     }
 
     static void onEntityAttributeModification(EntityAttributeModificationEvent event) {

@@ -6,7 +6,7 @@ import com.chinaex123.elemental_conflux.api.ElementTexts;
 import com.chinaex123.elemental_conflux.common.attachment.ElementShield;
 import com.chinaex123.elemental_conflux.common.attachment.LunarBloomDew;
 import com.chinaex123.elemental_conflux.common.attachment.StellarRadiance;
-import com.chinaex123.elemental_conflux.common.init.ModAttachments;
+import com.chinaex123.elemental_conflux.common.init.ECAttachments;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphics;
@@ -35,14 +35,14 @@ public final class LunarHud {
         if (player == null || minecraft.level == null || minecraft.options.hideGui) {
             return;
         }
-        LunarBloomDew dew = player.getExistingDataOrNull(ModAttachments.LUNAR_BLOOM_DEW);
+        LunarBloomDew dew = player.getExistingDataOrNull(ECAttachments.LUNAR_BLOOM_DEW);
         Component dewText = null;
         if (dew != null && (dew.isActive() || dew.getDew() > 0 || dew.isBloomPrepared())) {
             dewText = Component.translatable(dew.isBloomPrepared()
                             ? "message.elemental_conflux.dew_hud_prepared" : "message.elemental_conflux.dew_hud",
                     dew.getDew(), LunarBloomDew.MAX_DEW);
         }
-        StellarRadiance radiance = player.getExistingDataOrNull(ModAttachments.STELLAR_RADIANCE);
+        StellarRadiance radiance = player.getExistingDataOrNull(ECAttachments.STELLAR_RADIANCE);
         Component radianceText = null;
         if (radiance != null && radiance.isActive()) {
             String reactionKey = radiance.getMode() == StellarRadiance.MODE_SWIRL
@@ -51,7 +51,7 @@ public final class LunarHud {
             radianceText = Component.translatable("message.elemental_conflux.radiance_hud",
                     Component.translatable(reactionKey), seconds);
         }
-        ElementShield shield = player.getExistingDataOrNull(ModAttachments.ELEMENT_SHIELD);
+        ElementShield shield = player.getExistingDataOrNull(ECAttachments.ELEMENT_SHIELD);
         Component shieldText = null;
         if (shield != null && shield.isActive() && shield.getElement() != null) {
             shieldText = Component.translatable("message.elemental_conflux.shield_hud",

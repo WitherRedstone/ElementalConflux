@@ -1,6 +1,6 @@
 package com.chinaex123.elemental_conflux.common.attachment;
 
-import com.chinaex123.elemental_conflux.common.init.ModAttachments;
+import com.chinaex123.elemental_conflux.common.init.ECAttachments;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -52,7 +52,7 @@ public final class StellarRadiance implements INBTSerializable<CompoundTag> {
         if (entity.level().isClientSide()) {
             return false;
         }
-        StellarRadiance radiance = entity.getExistingDataOrNull(ModAttachments.STELLAR_RADIANCE);
+        StellarRadiance radiance = entity.getExistingDataOrNull(ECAttachments.STELLAR_RADIANCE);
         if (radiance == null || !radiance.consume()) {
             return false;
         }
@@ -89,7 +89,7 @@ public final class StellarRadiance implements INBTSerializable<CompoundTag> {
         if (target.level().isClientSide() || mode == MODE_NONE) {
             return;
         }
-        StellarRadiance radiance = target.getData(ModAttachments.STELLAR_RADIANCE);
+        StellarRadiance radiance = target.getData(ECAttachments.STELLAR_RADIANCE);
         radiance.mode = mode;
         radiance.remainingTicks = DURATION_TICKS;
         radiance.sync(target);
@@ -110,7 +110,7 @@ public final class StellarRadiance implements INBTSerializable<CompoundTag> {
         if (entity.level().isClientSide()) {
             return;
         }
-        StellarRadiance radiance = entity.getExistingDataOrNull(ModAttachments.STELLAR_RADIANCE);
+        StellarRadiance radiance = entity.getExistingDataOrNull(ECAttachments.STELLAR_RADIANCE);
         if (radiance == null) {
             return;
         }
@@ -129,7 +129,7 @@ public final class StellarRadiance implements INBTSerializable<CompoundTag> {
     }
 
     private void sync(LivingEntity entity) {
-        entity.syncData(ModAttachments.STELLAR_RADIANCE);
+        entity.syncData(ECAttachments.STELLAR_RADIANCE);
         dirty = false;
     }
 }

@@ -3,7 +3,7 @@ package com.chinaex123.elemental_conflux.api;
 import com.chinaex123.elemental_conflux.client.element.Element;
 import com.chinaex123.elemental_conflux.common.attachment.ElementAura;
 import com.chinaex123.elemental_conflux.common.entity.DendroCoreExplosionEntity;
-import com.chinaex123.elemental_conflux.common.init.ModAttachments;
+import com.chinaex123.elemental_conflux.common.init.ECAttachments;
 import com.chinaex123.elemental_conflux.common.reaction.*;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -34,7 +34,7 @@ public final class ElementAuras {
 
     @Nullable
     public static Element getElement(LivingEntity entity) {
-        ElementAura aura = entity.getExistingDataOrNull(ModAttachments.ELEMENT_AURA);
+        ElementAura aura = entity.getExistingDataOrNull(ECAttachments.ELEMENT_AURA);
         return aura == null ? null : aura.getElement();
     }
 
@@ -43,7 +43,7 @@ public final class ElementAuras {
     }
 
     public static List<Element> getElements(LivingEntity entity) {
-        ElementAura aura = entity.getExistingDataOrNull(ModAttachments.ELEMENT_AURA);
+        ElementAura aura = entity.getExistingDataOrNull(ECAttachments.ELEMENT_AURA);
         if (aura == null) {
             return List.of();
         }
@@ -57,17 +57,17 @@ public final class ElementAuras {
     }
 
     public static double getGauge(LivingEntity entity) {
-        ElementAura aura = entity.getExistingDataOrNull(ModAttachments.ELEMENT_AURA);
+        ElementAura aura = entity.getExistingDataOrNull(ECAttachments.ELEMENT_AURA);
         return aura == null ? 0.0D : aura.getElementGauge();
     }
 
     public static double getDecayPerSecond(LivingEntity entity) {
-        ElementAura aura = entity.getExistingDataOrNull(ModAttachments.ELEMENT_AURA);
+        ElementAura aura = entity.getExistingDataOrNull(ECAttachments.ELEMENT_AURA);
         return aura == null ? 0.0D : aura.getElementDecayPerSecond();
     }
 
     public static int getRemainingTicks(LivingEntity entity) {
-        ElementAura aura = entity.getExistingDataOrNull(ModAttachments.ELEMENT_AURA);
+        ElementAura aura = entity.getExistingDataOrNull(ECAttachments.ELEMENT_AURA);
         return aura == null ? 0 : aura.getRemainingTicks();
     }
 
@@ -221,7 +221,7 @@ public final class ElementAuras {
         Objects.requireNonNull(icdGroup, "icdGroup");
         Objects.requireNonNull(mode, "mode");
 
-        ElementAura aura = entity.getData(ModAttachments.ELEMENT_AURA);
+        ElementAura aura = entity.getData(ECAttachments.ELEMENT_AURA);
         long gameTime = entity.level().getGameTime();
         if (!aura.tryPassIcd(element, triggerSource != null ? triggerSource.getUUID() : null, icdGroup,
                 gameTime, DEFAULT_ICD_INTERVAL_TICKS, DEFAULT_ICD_HIT_COUNT, countHit)) {
@@ -239,7 +239,7 @@ public final class ElementAuras {
                     aura.promoteToLunarCharged();
                     lunar = true;
                 }
-                entity.syncData(ModAttachments.ELEMENT_AURA);
+                entity.syncData(ECAttachments.ELEMENT_AURA);
                 if (lunar) {
                     ElementDisplay.showLunarReaction(entity, ElementReaction.LUNAR_CHARGED);
                     ReactionMechanics.trigger(new ReactionContext(entity, ElementReaction.LUNAR_CHARGED, element, null,
@@ -274,7 +274,7 @@ public final class ElementAuras {
             if (element == Elements.pyro() || element == Elements.dendro()) {
                 aura.refreshBurning(element, attachment, triggerDamage,
                         triggerSource != null ? triggerSource.getUUID() : null);
-                entity.syncData(ModAttachments.ELEMENT_AURA);
+                entity.syncData(ECAttachments.ELEMENT_AURA);
                 return ApplyResult.NONE;
             }
             aura.clearState();
@@ -290,7 +290,7 @@ public final class ElementAuras {
             if (triggerSource != null) {
                 aura.setElementSourceUuid(triggerSource.getUUID());
             }
-            entity.syncData(ModAttachments.ELEMENT_AURA);
+            entity.syncData(ECAttachments.ELEMENT_AURA);
             if (showFloatingText) {
                 ElementDisplay.showElement(entity, element);
             }
@@ -302,7 +302,7 @@ public final class ElementAuras {
             if (triggerSource != null) {
                 aura.setElementSourceUuid(triggerSource.getUUID());
             }
-            entity.syncData(ModAttachments.ELEMENT_AURA);
+            entity.syncData(ECAttachments.ELEMENT_AURA);
             return ApplyResult.NONE;
         }
 
@@ -313,7 +313,7 @@ public final class ElementAuras {
             }
             aura.applyElement(element, attachment);
             aura.setElementSourceUuid(triggerSource != null ? triggerSource.getUUID() : null);
-            entity.syncData(ModAttachments.ELEMENT_AURA);
+            entity.syncData(ECAttachments.ELEMENT_AURA);
             if (showFloatingText) {
                 ElementDisplay.showElement(entity, element);
             }
@@ -331,7 +331,7 @@ public final class ElementAuras {
 
     static ApplyResult executeReaction(LivingEntity entity, Element element, ElementAttachment attachment,
             float triggerDamage, @Nullable Entity triggerSource, ElementReaction reaction) {
-        ElementAura aura = entity.getData(ModAttachments.ELEMENT_AURA);
+        ElementAura aura = entity.getData(ECAttachments.ELEMENT_AURA);
         Element existing = aura.getElement();
         double incomingAmount = attachment.getAmountUnits();
         double incomingGauge = attachment.getInitialGauge();
@@ -491,7 +491,7 @@ public final class ElementAuras {
             aura.setElementSourceUuid(triggerSource != null ? triggerSource.getUUID() : null);
         }
 
-        entity.syncData(ModAttachments.ELEMENT_AURA);
+        entity.syncData(ECAttachments.ELEMENT_AURA);
         ElementDisplay.showReaction(entity, reaction);
         ReactionMechanics.trigger(new ReactionContext(entity, reaction, element, existing, attachment,
                 existingGauge, existingDecay, consumedGauge, reactionDurationTicks, triggerDamage, triggerSource));
@@ -503,10 +503,10 @@ public final class ElementAuras {
             return;
         }
 
-        ElementAura aura = entity.getExistingDataOrNull(ModAttachments.ELEMENT_AURA);
+        ElementAura aura = entity.getExistingDataOrNull(ECAttachments.ELEMENT_AURA);
         if (aura != null && (aura.isActive() || aura.hasState())) {
             aura.clear();
-            entity.syncData(ModAttachments.ELEMENT_AURA);
+            entity.syncData(ECAttachments.ELEMENT_AURA);
         }
     }
 
@@ -515,7 +515,7 @@ public final class ElementAuras {
             return;
         }
 
-        ElementAura aura = entity.getData(ModAttachments.ELEMENT_AURA);
+        ElementAura aura = entity.getData(ECAttachments.ELEMENT_AURA);
         boolean burning = aura.getState() == ReactionState.BURNING;
         if (entity.isInWaterOrRain()) {
             applyInternal(entity, Elements.hydro(), ElementAttachment.WEAK, true, DEFAULT_APPLICATION_AMOUNT, null,
@@ -554,7 +554,7 @@ public final class ElementAuras {
             entity.setRemainingFireTicks(5);
         }
         if (changed) {
-            entity.syncData(ModAttachments.ELEMENT_AURA);
+            entity.syncData(ECAttachments.ELEMENT_AURA);
         }
     }
 

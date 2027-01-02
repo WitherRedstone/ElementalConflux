@@ -15,11 +15,11 @@ public class ElementalConflux {
 
     public ElementalConflux(IEventBus modEventBus, ModContainer modContainer) {
         ElementRegistry.register(modEventBus);
-        ModAttachments.register(modEventBus);
-        ModAttributes.register(modEventBus);
-        ModEntities.register(modEventBus);
-        ModItems.register(modEventBus);
-        modEventBus.addListener(ModNetwork::register);
+        ECAttachments.register(modEventBus);
+        ECAttributes.register(modEventBus);
+        ECEntities.register(modEventBus);
+        ECItems.register(modEventBus);
+        modEventBus.addListener(ECNetwork::register);
     }
 
     public static ResourceLocation id(String name) {

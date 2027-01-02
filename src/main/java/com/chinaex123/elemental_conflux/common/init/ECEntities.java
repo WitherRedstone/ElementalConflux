@@ -10,7 +10,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-public interface ModEntities {
+public interface ECEntities {
     DeferredRegister<EntityType<?>> ENTITY_TYPES = DeferredRegister.create(Registries.ENTITY_TYPE, ElementalConflux.MODID);
 
     DeferredHolder<EntityType<?>, EntityType<FrozenIceEntity>> FROZEN_ICE = register("frozen_ice",

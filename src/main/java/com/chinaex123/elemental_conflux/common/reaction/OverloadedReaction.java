@@ -3,7 +3,7 @@ package com.chinaex123.elemental_conflux.common.reaction;
 import com.chinaex123.elemental_conflux.api.ElementalDamage;
 import com.chinaex123.elemental_conflux.api.Elements;
 import com.chinaex123.elemental_conflux.common.attachment.DendroDamageTracker;
-import com.chinaex123.elemental_conflux.common.init.ModAttachments;
+import com.chinaex123.elemental_conflux.common.init.ECAttachments;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -53,7 +53,7 @@ public final class OverloadedReaction {
                 continue;
             }
 
-            DendroDamageTracker tracker = victim.getData(ModAttachments.OVERLOADED_DAMAGE_TRACKER);
+            DendroDamageTracker tracker = victim.getData(ECAttachments.OVERLOADED_DAMAGE_TRACKER);
             if (tracker.tryAccept(gameTime, DAMAGE_WINDOW_TICKS)) {
                 float explosionDamage = ReactionDamage.transformativeDamage(DAMAGE_MULTIPLIER, Elements.pyro(), victim, source);
                 ElementalDamage.hurt(victim, Elements.pyro(), explosionDamage, source);

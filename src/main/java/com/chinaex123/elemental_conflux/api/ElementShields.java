@@ -2,7 +2,7 @@ package com.chinaex123.elemental_conflux.api;
 
 import com.chinaex123.elemental_conflux.client.element.Element;
 import com.chinaex123.elemental_conflux.common.attachment.ElementShield;
-import com.chinaex123.elemental_conflux.common.init.ModAttachments;
+import com.chinaex123.elemental_conflux.common.init.ECAttachments;
 import net.minecraft.world.entity.LivingEntity;
 
 import javax.annotation.Nullable;
@@ -29,15 +29,15 @@ public final class ElementShields {
         double strengthMultiplier = 1.0D + shieldStrength;
         float finalAmount = (float) (amount * strengthMultiplier);
 
-        ElementShield shield = entity.getData(ModAttachments.ELEMENT_SHIELD);
+        ElementShield shield = entity.getData(ECAttachments.ELEMENT_SHIELD);
         shield.set(element, finalAmount, durationTicks);
-        entity.syncData(ModAttachments.ELEMENT_SHIELD);
+        entity.syncData(ECAttachments.ELEMENT_SHIELD);
         return true;
     }
 
     @Nullable
     public static Element getElement(LivingEntity entity) {
-        ElementShield shield = entity.getExistingDataOrNull(ModAttachments.ELEMENT_SHIELD);
+        ElementShield shield = entity.getExistingDataOrNull(ECAttachments.ELEMENT_SHIELD);
         return shield != null && shield.isActive() ? shield.getElement() : null;
     }
 
@@ -46,12 +46,12 @@ public final class ElementShields {
     }
 
     public static float getAmount(LivingEntity entity) {
-        ElementShield shield = entity.getExistingDataOrNull(ModAttachments.ELEMENT_SHIELD);
+        ElementShield shield = entity.getExistingDataOrNull(ECAttachments.ELEMENT_SHIELD);
         return shield != null && shield.isActive() ? shield.getAmount() : 0.0F;
     }
 
     public static int getRemainingTicks(LivingEntity entity) {
-        ElementShield shield = entity.getExistingDataOrNull(ModAttachments.ELEMENT_SHIELD);
+        ElementShield shield = entity.getExistingDataOrNull(ECAttachments.ELEMENT_SHIELD);
         return shield != null && shield.isActive() ? shield.getRemainingTicks() : 0;
     }
 
@@ -59,10 +59,10 @@ public final class ElementShields {
         if (entity.level().isClientSide()) {
             return;
         }
-        ElementShield shield = entity.getExistingDataOrNull(ModAttachments.ELEMENT_SHIELD);
+        ElementShield shield = entity.getExistingDataOrNull(ECAttachments.ELEMENT_SHIELD);
         if (shield != null && shield.isActive()) {
             shield.clear();
-            entity.syncData(ModAttachments.ELEMENT_SHIELD);
+            entity.syncData(ECAttachments.ELEMENT_SHIELD);
         }
     }
 }

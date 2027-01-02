@@ -6,8 +6,8 @@ import com.chinaex123.elemental_conflux.api.ElementalDamage;
 import com.chinaex123.elemental_conflux.api.Elements;
 import com.chinaex123.elemental_conflux.client.element.Element;
 import com.chinaex123.elemental_conflux.common.attachment.DendroDamageTracker;
-import com.chinaex123.elemental_conflux.common.init.ModAttachments;
-import com.chinaex123.elemental_conflux.common.init.ModEntities;
+import com.chinaex123.elemental_conflux.common.init.ECAttachments;
+import com.chinaex123.elemental_conflux.common.init.ECEntities;
 import com.chinaex123.elemental_conflux.common.reaction.DendroCoreExplosionType;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -66,7 +66,7 @@ public final class DendroCoreEntity extends Entity {
     }
 
     public DendroCoreEntity(Level level, double x, double y, double z) {
-        this(ModEntities.DENDRO_CORE.get(), level);
+        this(ECEntities.DENDRO_CORE.get(), level);
         setPos(x, y, z);
     }
 
@@ -240,7 +240,7 @@ public final class DendroCoreEntity extends Entity {
                 displayTarget = victim;
             }
 
-            DendroDamageTracker tracker = victim.getData(ModAttachments.DENDRO_DAMAGE_TRACKER);
+            DendroDamageTracker tracker = victim.getData(ECAttachments.DENDRO_DAMAGE_TRACKER);
             if (!tracker.tryAccept(serverLevel.getGameTime(), DAMAGE_WINDOW_TICKS)) {
                 continue;
             }

@@ -1,8 +1,8 @@
 package com.chinaex123.elemental_conflux.common.entity;
 
 import com.chinaex123.elemental_conflux.common.attachment.ElementAura;
-import com.chinaex123.elemental_conflux.common.init.ModAttachments;
-import com.chinaex123.elemental_conflux.common.init.ModEntities;
+import com.chinaex123.elemental_conflux.common.init.ECAttachments;
+import com.chinaex123.elemental_conflux.common.init.ECEntities;
 import com.chinaex123.elemental_conflux.common.reaction.ElementReaction;
 import com.chinaex123.elemental_conflux.common.reaction.LunarDamage;
 import com.chinaex123.elemental_conflux.common.reaction.ReactionState;
@@ -44,7 +44,7 @@ public final class LunarStormCloudEntity extends Entity {
     }
 
     public LunarStormCloudEntity(Level level, Vec3 spawnPos, @Nullable UUID ownerUuid) {
-        this(ModEntities.LUNAR_STORM_CLOUD.get(), level);
+        this(ECEntities.LUNAR_STORM_CLOUD.get(), level);
         this.spawnPos = spawnPos;
         this.ownerUuid = ownerUuid;
         setPos(spawnPos.x, spawnPos.y, spawnPos.z);
@@ -124,7 +124,7 @@ public final class LunarStormCloudEntity extends Entity {
             if (!victim.isAlive() || victim.isSpectator()) {
                 continue;
             }
-            ElementAura aura = victim.getExistingDataOrNull(ModAttachments.ELEMENT_AURA);
+            ElementAura aura = victim.getExistingDataOrNull(ECAttachments.ELEMENT_AURA);
             if (aura == null || aura.getState() != ReactionState.LUNAR_CHARGED) {
                 continue;
             }
@@ -137,7 +137,7 @@ public final class LunarStormCloudEntity extends Entity {
             double electro = aura.getElectroChargedElectroGauge();
             if (hydro <= 1.0E-6D || electro <= 1.0E-6D) {
                 aura.finishElectroCharged();
-                victim.syncData(ModAttachments.ELEMENT_AURA);
+                victim.syncData(ECAttachments.ELEMENT_AURA);
                 continue;
             }
 
@@ -165,7 +165,7 @@ public final class LunarStormCloudEntity extends Entity {
             if (depleted) {
                 aura.finishElectroCharged();
             }
-            victim.syncData(ModAttachments.ELEMENT_AURA);
+            victim.syncData(ECAttachments.ELEMENT_AURA);
         }
         if (discharged) serverLevel.broadcastEntityEvent(this, DISCHARGE_EVENT);
     }

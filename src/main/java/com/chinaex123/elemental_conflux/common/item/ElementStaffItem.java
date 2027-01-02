@@ -5,7 +5,7 @@ import com.chinaex123.elemental_conflux.client.element.Element;
 import com.chinaex123.elemental_conflux.common.attachment.LunarBloomDew;
 import com.chinaex123.elemental_conflux.common.entity.DendroCoreEntity;
 import com.chinaex123.elemental_conflux.common.entity.DendroCoreExplosionEntity;
-import com.chinaex123.elemental_conflux.common.init.ModAttachments;
+import com.chinaex123.elemental_conflux.common.init.ECAttachments;
 import com.chinaex123.elemental_conflux.common.reaction.ElementReaction;
 import com.chinaex123.elemental_conflux.common.reaction.LunarDamage;
 import net.minecraft.ChatFormatting;
@@ -139,7 +139,7 @@ public final class ElementStaffItem extends Item {
 
     private static void cast(ServerLevel level, Player player, StaffSelection state) {
         Element element = Elements.all().get(state.elementIndex());
-        LunarBloomDew dew = player.getExistingDataOrNull(ModAttachments.LUNAR_BLOOM_DEW);
+        LunarBloomDew dew = player.getExistingDataOrNull(ECAttachments.LUNAR_BLOOM_DEW);
         boolean bloomPrepared = dew != null && dew.isBloomPrepared();
         Vec3 start = player.getEyePosition();
         Vec3 end = start.add(player.getLookAngle().scale(RANGE));

@@ -3,7 +3,7 @@ package com.chinaex123.elemental_conflux.common.network;
 import com.chinaex123.elemental_conflux.ElementalConflux;
 import com.chinaex123.elemental_conflux.common.attachment.LunarBloomDew;
 import com.chinaex123.elemental_conflux.common.attachment.StellarRadiance;
-import com.chinaex123.elemental_conflux.common.init.ModAttachments;
+import com.chinaex123.elemental_conflux.common.init.ECAttachments;
 import com.chinaex123.elemental_conflux.common.item.ElementStaffItem;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -35,11 +35,11 @@ public record StaffResourcePayload(boolean offhand, int slot) implements CustomP
 
         switch (ElementStaffItem.read(stack).mode()) {
             case LUNAR -> {
-                LunarBloomDew dew = player.getExistingDataOrNull(ModAttachments.LUNAR_BLOOM_DEW);
+                LunarBloomDew dew = player.getExistingDataOrNull(ECAttachments.LUNAR_BLOOM_DEW);
                 if (dew != null && dew.isBloomPrepared()) {
                     showUnavailable(player, "staff.elemental_conflux.bloom_already_prepared");
                 } else if (LunarBloomDew.prepareBloom(player)) {
-                    int remaining = player.getData(ModAttachments.LUNAR_BLOOM_DEW).getDew();
+                    int remaining = player.getData(ECAttachments.LUNAR_BLOOM_DEW).getDew();
                     player.displayClientMessage(Component.translatable("staff.elemental_conflux.bloom_prepared",
                             remaining, LunarBloomDew.MAX_DEW).withStyle(ChatFormatting.GREEN), true);
                 } else {

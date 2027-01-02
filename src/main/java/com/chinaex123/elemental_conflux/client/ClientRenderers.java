@@ -1,7 +1,7 @@
 package com.chinaex123.elemental_conflux.client;
 
 import com.chinaex123.elemental_conflux.ElementalConflux;
-import com.chinaex123.elemental_conflux.common.init.ModEntities;
+import com.chinaex123.elemental_conflux.common.init.ECEntities;
 
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -28,16 +28,16 @@ public final class ClientRenderers {
 
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.FROZEN_ICE.get(), FrozenIceRenderer::new);
-        event.registerEntityRenderer(ModEntities.CRYSTALLIZE_CRYSTAL.get(), CrystallizeCrystalRenderer::new);
-        event.registerEntityRenderer(ModEntities.DENDRO_CORE.get(), DendroCoreRenderer::new);
-        event.registerEntityRenderer(ModEntities.SWIRL_EFFECT.get(), SwirlEffectRenderer::new);
-        event.registerEntityRenderer(ModEntities.DENDRO_CORE_EXPLOSION.get(), DendroCoreExplosionRenderer::new);
-        event.registerEntityRenderer(ModEntities.QUICKEN_EFFECT.get(), QuickenEffectRenderer::new);
-        event.registerEntityRenderer(ModEntities.LUNAR_STORM_CLOUD.get(), LunarStormCloudRenderer::new);
-        event.registerEntityRenderer(ModEntities.LUNAR_LIGHTNING.get(), LunarLightningRenderer::new);
-        event.registerEntityRenderer(ModEntities.LUNAR_CAGE.get(), LunarCageRenderer::new);
-        event.registerEntityRenderer(ModEntities.STELLAR_VORTEX.get(), StellarVortexRenderer::new);
-        event.registerEntityRenderer(ModEntities.STELLAR_PRISM.get(), StellarPrismRenderer::new);
+        event.registerEntityRenderer(ECEntities.FROZEN_ICE.get(), FrozenIceRenderer::new);
+        event.registerEntityRenderer(ECEntities.CRYSTALLIZE_CRYSTAL.get(), CrystallizeCrystalRenderer::new);
+        event.registerEntityRenderer(ECEntities.DENDRO_CORE.get(), DendroCoreRenderer::new);
+        event.registerEntityRenderer(ECEntities.SWIRL_EFFECT.get(), SwirlEffectRenderer::new);
+        event.registerEntityRenderer(ECEntities.DENDRO_CORE_EXPLOSION.get(), DendroCoreExplosionRenderer::new);
+        event.registerEntityRenderer(ECEntities.QUICKEN_EFFECT.get(), QuickenEffectRenderer::new);
+        event.registerEntityRenderer(ECEntities.LUNAR_STORM_CLOUD.get(), LunarStormCloudRenderer::new);
+        event.registerEntityRenderer(ECEntities.LUNAR_LIGHTNING.get(), LunarLightningRenderer::new);
+        event.registerEntityRenderer(ECEntities.LUNAR_CAGE.get(), LunarCageRenderer::new);
+        event.registerEntityRenderer(ECEntities.STELLAR_VORTEX.get(), StellarVortexRenderer::new);
+        event.registerEntityRenderer(ECEntities.STELLAR_PRISM.get(), StellarPrismRenderer::new);
     }
 }

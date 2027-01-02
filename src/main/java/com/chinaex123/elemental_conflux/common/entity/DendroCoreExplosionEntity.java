@@ -4,7 +4,7 @@ import com.chinaex123.elemental_conflux.api.ElementColors;
 import com.chinaex123.elemental_conflux.common.reaction.ElementReaction;
 import com.chinaex123.elemental_conflux.common.reaction.DendroCoreExplosionType;
 import net.minecraft.world.entity.LivingEntity;
-import com.chinaex123.elemental_conflux.common.init.ModEntities;
+import com.chinaex123.elemental_conflux.common.init.ECEntities;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -57,7 +57,7 @@ public final class DendroCoreExplosionEntity extends Entity {
     }
 
     public DendroCoreExplosionEntity(Level level, double x, double y, double z, float radius, int color) {
-        this(ModEntities.DENDRO_CORE_EXPLOSION.get(), level);
+        this(ECEntities.DENDRO_CORE_EXPLOSION.get(), level);
         setColor(color);
         setRadius(radius);
         setPos(x, y, z);

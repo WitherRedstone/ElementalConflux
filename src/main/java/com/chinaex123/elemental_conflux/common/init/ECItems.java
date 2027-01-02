@@ -10,7 +10,7 @@ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-public interface ModItems {
+public interface ECItems {
     DeferredRegister.Items ITEMS = DeferredRegister.createItems(ElementalConflux.MODID);
 
     /** 元素法杖 */
@@ -25,6 +25,6 @@ public interface ModItems {
 
     static void register(IEventBus modEventBus) {
         ITEMS.register(modEventBus);
-        modEventBus.addListener(ModItems::onBuildCreativeTab);
+        modEventBus.addListener(ECItems::onBuildCreativeTab);
     }
 }

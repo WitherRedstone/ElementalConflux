@@ -1,7 +1,7 @@
 package com.chinaex123.elemental_conflux.common.attachment;
 
 import com.chinaex123.elemental_conflux.api.ElementDisplay;
-import com.chinaex123.elemental_conflux.common.init.ModAttachments;
+import com.chinaex123.elemental_conflux.common.init.ECAttachments;
 
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -85,7 +85,7 @@ public final class LunarBloomDew implements INBTSerializable<CompoundTag> {
         if (count <= 0) {
             return true;
         }
-        LunarBloomDew state = entity.getExistingDataOrNull(ModAttachments.LUNAR_BLOOM_DEW);
+        LunarBloomDew state = entity.getExistingDataOrNull(ECAttachments.LUNAR_BLOOM_DEW);
         if (state == null || !state.consumeDew(count)) {
             return false;
         }
@@ -97,7 +97,7 @@ public final class LunarBloomDew implements INBTSerializable<CompoundTag> {
         if (entity.level().isClientSide() || count == 0) {
             return;
         }
-        LunarBloomDew state = entity.getData(ModAttachments.LUNAR_BLOOM_DEW);
+        LunarBloomDew state = entity.getData(ECAttachments.LUNAR_BLOOM_DEW);
         state.addDew(count);
         if (state.dirty) {
             state.sync(entity);
@@ -108,7 +108,7 @@ public final class LunarBloomDew implements INBTSerializable<CompoundTag> {
         if (entity.level().isClientSide()) {
             return false;
         }
-        LunarBloomDew state = entity.getExistingDataOrNull(ModAttachments.LUNAR_BLOOM_DEW);
+        LunarBloomDew state = entity.getExistingDataOrNull(ECAttachments.LUNAR_BLOOM_DEW);
         if (state == null || !state.prepareBloom()) {
             return false;
         }
@@ -120,7 +120,7 @@ public final class LunarBloomDew implements INBTSerializable<CompoundTag> {
         if (entity.level().isClientSide()) {
             return false;
         }
-        LunarBloomDew state = entity.getExistingDataOrNull(ModAttachments.LUNAR_BLOOM_DEW);
+        LunarBloomDew state = entity.getExistingDataOrNull(ECAttachments.LUNAR_BLOOM_DEW);
         if (state == null || !state.consumePreparedBloom()) {
             return false;
         }
@@ -171,7 +171,7 @@ public final class LunarBloomDew implements INBTSerializable<CompoundTag> {
         if (target.level().isClientSide()) {
             return;
         }
-        LunarBloomDew state = target.getData(ModAttachments.LUNAR_BLOOM_DEW);
+        LunarBloomDew state = target.getData(ECAttachments.LUNAR_BLOOM_DEW);
         state.active = true;
         state.remainingTicks = WINDOW_TICKS;
         if (state.grantTimer <= 0) {
@@ -185,7 +185,7 @@ public final class LunarBloomDew implements INBTSerializable<CompoundTag> {
         if (entity.level().isClientSide()) {
             return;
         }
-        LunarBloomDew state = entity.getExistingDataOrNull(ModAttachments.LUNAR_BLOOM_DEW);
+        LunarBloomDew state = entity.getExistingDataOrNull(ECAttachments.LUNAR_BLOOM_DEW);
         if (state == null) {
             return;
         }
@@ -200,7 +200,7 @@ public final class LunarBloomDew implements INBTSerializable<CompoundTag> {
     }
 
     private void sync(LivingEntity entity) {
-        entity.syncData(ModAttachments.LUNAR_BLOOM_DEW);
+        entity.syncData(ECAttachments.LUNAR_BLOOM_DEW);
         dirty = false;
     }
 

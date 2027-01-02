@@ -1,6 +1,6 @@
 package com.chinaex123.elemental_conflux.common.entity;
 
-import com.chinaex123.elemental_conflux.common.init.ModEntities;
+import com.chinaex123.elemental_conflux.common.init.ECEntities;
 import com.chinaex123.elemental_conflux.common.reaction.ElementReaction;
 import com.chinaex123.elemental_conflux.common.reaction.StellarDamage;
 import net.minecraft.nbt.CompoundTag;
@@ -39,7 +39,7 @@ public final class StellarVortexEntity extends Entity {
     }
 
     public StellarVortexEntity(Level level, double x, double y, double z, @Nullable UUID sourceUuid) {
-        this(ModEntities.STELLAR_VORTEX.get(), level);
+        this(ECEntities.STELLAR_VORTEX.get(), level);
         this.sourceUuid = sourceUuid;
         setLevel(1);
         setPos(x, y, z);

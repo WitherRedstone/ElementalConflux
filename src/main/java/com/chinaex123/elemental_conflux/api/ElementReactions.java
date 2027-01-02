@@ -3,7 +3,7 @@ package com.chinaex123.elemental_conflux.api;
 import com.chinaex123.elemental_conflux.client.element.Element;
 import com.chinaex123.elemental_conflux.common.attachment.ElementAura;
 import com.chinaex123.elemental_conflux.common.entity.DendroCoreEntity;
-import com.chinaex123.elemental_conflux.common.init.ModAttachments;
+import com.chinaex123.elemental_conflux.common.init.ECAttachments;
 import com.chinaex123.elemental_conflux.common.reaction.DendroCoreExplosionType;
 import com.chinaex123.elemental_conflux.common.reaction.ElementReaction;
 import com.chinaex123.elemental_conflux.common.reaction.FrozenReaction;
@@ -42,19 +42,19 @@ public final class ElementReactions {
             return new ReactionResult(ReactionResult.Status.INVALID_REQUEST, reaction, null);
         }
 
-        ElementAura aura = target.getData(ModAttachments.ELEMENT_AURA);
+        ElementAura aura = target.getData(ECAttachments.ELEMENT_AURA);
         if (aura.getState() == ReactionState.BURNING) target.clearFire();
         var ice = FrozenReaction.findIce(level, target);
         if (ice != null) ice.shatter();
         aura.clear();
 
         if (reaction == ElementReaction.SHATTERED) {
-            target.syncData(ModAttachments.ELEMENT_AURA);
+            target.syncData(ECAttachments.ELEMENT_AURA);
             ElementalDamage.hurtShatter(target, request.source());
             return new ReactionResult(ReactionResult.Status.EXECUTED, reaction, null);
         }
         if (reaction == ElementReaction.HYPERBLOOM || reaction == ElementReaction.BURGEON) {
-            target.syncData(ModAttachments.ELEMENT_AURA);
+            target.syncData(ECAttachments.ELEMENT_AURA);
             DendroCoreEntity core = new DendroCoreEntity(level, target.getX(),
                     target.getY() + target.getBbHeight() * 0.5D, target.getZ());
             core.explode(reaction == ElementReaction.HYPERBLOOM
@@ -134,7 +134,7 @@ public final class ElementReactions {
 
     @Nullable
     public static ReactionState getState(LivingEntity entity) {
-        ElementAura aura = entity.getExistingDataOrNull(ModAttachments.ELEMENT_AURA);
+        ElementAura aura = entity.getExistingDataOrNull(ECAttachments.ELEMENT_AURA);
         return aura == null ? null : aura.getState();
     }
 
@@ -143,12 +143,12 @@ public final class ElementReactions {
     }
 
     public static double getStateGauge(LivingEntity entity) {
-        ElementAura aura = entity.getExistingDataOrNull(ModAttachments.ELEMENT_AURA);
+        ElementAura aura = entity.getExistingDataOrNull(ECAttachments.ELEMENT_AURA);
         return aura == null ? 0.0D : aura.getStateGauge();
     }
 
     public static int getStateRemainingTicks(LivingEntity entity) {
-        ElementAura aura = entity.getExistingDataOrNull(ModAttachments.ELEMENT_AURA);
+        ElementAura aura = entity.getExistingDataOrNull(ECAttachments.ELEMENT_AURA);
         return aura == null ? 0 : aura.getStateRemainingTicks();
     }
 
@@ -157,11 +157,11 @@ public final class ElementReactions {
             return;
         }
 
-        ElementAura aura = entity.getExistingDataOrNull(ModAttachments.ELEMENT_AURA);
+        ElementAura aura = entity.getExistingDataOrNull(ECAttachments.ELEMENT_AURA);
         if (aura != null) {
             if (aura.getState() == ReactionState.BURNING) entity.clearFire();
             aura.clearState();
-            entity.syncData(ModAttachments.ELEMENT_AURA);
+            entity.syncData(ECAttachments.ELEMENT_AURA);
         }
     }
 }

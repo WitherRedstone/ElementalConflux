@@ -1,6 +1,6 @@
 package com.chinaex123.elemental_conflux.common.entity;
 
-import com.chinaex123.elemental_conflux.common.init.ModEntities;
+import com.chinaex123.elemental_conflux.common.init.ECEntities;
 
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -23,7 +23,7 @@ public final class LunarCageEntity extends Entity {
     }
 
     public LunarCageEntity(Level level, double x, double y, double z) {
-        this(ModEntities.LUNAR_CAGE.get(), level);
+        this(ECEntities.LUNAR_CAGE.get(), level);
         setPos(x, y, z);
     }
 

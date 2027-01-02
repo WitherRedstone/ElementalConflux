@@ -2,7 +2,7 @@ package com.chinaex123.elemental_conflux.common.reaction;
 
 import com.chinaex123.elemental_conflux.common.attachment.LunarCrystallizeTracker;
 import com.chinaex123.elemental_conflux.common.entity.LunarCageEntity;
-import com.chinaex123.elemental_conflux.common.init.ModAttachments;
+import com.chinaex123.elemental_conflux.common.init.ECAttachments;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -22,7 +22,7 @@ public final class LunarCrystallizeReaction {
             return;
         }
 
-        LunarCrystallizeTracker tracker = target.getData(ModAttachments.LUNAR_CRYSTALLIZE_TRACKER);
+        LunarCrystallizeTracker tracker = target.getData(ECAttachments.LUNAR_CRYSTALLIZE_TRACKER);
         List<LunarCageEntity> cages = level.getEntitiesOfClass(LunarCageEntity.class,
                 target.getBoundingBox().inflate(CAGE_SEARCH_RANGE), cage -> !cage.isRemoved());
         boolean initialSpawn = cages.isEmpty();

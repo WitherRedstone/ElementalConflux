@@ -1,6 +1,6 @@
 package com.chinaex123.elemental_conflux.common.entity;
 
-import com.chinaex123.elemental_conflux.common.init.ModEntities;
+import com.chinaex123.elemental_conflux.common.init.ECEntities;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -25,7 +25,7 @@ public final class LunarLightningEntity extends Entity {
     }
 
     public LunarLightningEntity(Level level, Vec3 start, Vec3 end) {
-        this(ModEntities.LUNAR_LIGHTNING.get(), level);
+        this(ECEntities.LUNAR_LIGHTNING.get(), level);
         setPos(start);
         Vec3 offset = end.subtract(start);
         entityData.set(TARGET_OFFSET, new Vector3f((float) offset.x, (float) offset.y, (float) offset.z));

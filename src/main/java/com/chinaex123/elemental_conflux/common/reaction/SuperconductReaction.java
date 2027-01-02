@@ -4,8 +4,8 @@ import com.chinaex123.elemental_conflux.ElementalConflux;
 import com.chinaex123.elemental_conflux.api.ElementalDamage;
 import com.chinaex123.elemental_conflux.api.Elements;
 import com.chinaex123.elemental_conflux.common.attachment.SuperconductDebuff;
-import com.chinaex123.elemental_conflux.common.init.ModAttachments;
-import com.chinaex123.elemental_conflux.common.init.ModAttributes;
+import com.chinaex123.elemental_conflux.common.init.ECAttachments;
+import com.chinaex123.elemental_conflux.common.init.ECAttributes;
 
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
@@ -50,10 +50,10 @@ public final class SuperconductReaction {
         if (target.level().isClientSide()) {
             return;
         }
-        SuperconductDebuff debuff = target.getData(ModAttachments.SUPERCONDUCT_DEBUFF);
+        SuperconductDebuff debuff = target.getData(ECAttachments.SUPERCONDUCT_DEBUFF);
         debuff.setRemainingTicks(SuperconductDebuff.DURATION_TICKS);
 
-        AttributeInstance instance = target.getAttribute(ModAttributes.PHYSICAL_RES);
+        AttributeInstance instance = target.getAttribute(ECAttributes.PHYSICAL_RES);
         if (instance != null) {
             instance.removeModifier(PHYSICAL_RES_MODIFIER_ID);
             instance.addTransientModifier(new AttributeModifier(PHYSICAL_RES_MODIFIER_ID,
@@ -62,13 +62,13 @@ public final class SuperconductReaction {
     }
 
     public static void tickDebuff(LivingEntity entity) {
-        SuperconductDebuff debuff = entity.getExistingDataOrNull(ModAttachments.SUPERCONDUCT_DEBUFF);
+        SuperconductDebuff debuff = entity.getExistingDataOrNull(ECAttachments.SUPERCONDUCT_DEBUFF);
         if (debuff == null || debuff.getRemainingTicks() <= 0) {
             return;
         }
         debuff.setRemainingTicks(debuff.getRemainingTicks() - 1);
         if (debuff.getRemainingTicks() <= 0) {
-            AttributeInstance instance = entity.getAttribute(ModAttributes.PHYSICAL_RES);
+            AttributeInstance instance = entity.getAttribute(ECAttributes.PHYSICAL_RES);
             if (instance != null) {
                 instance.removeModifier(PHYSICAL_RES_MODIFIER_ID);
             }

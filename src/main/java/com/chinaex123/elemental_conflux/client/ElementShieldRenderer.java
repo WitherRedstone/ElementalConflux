@@ -3,7 +3,7 @@ package com.chinaex123.elemental_conflux.client;
 import com.chinaex123.elemental_conflux.ElementalConflux;
 import com.chinaex123.elemental_conflux.api.ElementColors;
 import com.chinaex123.elemental_conflux.common.attachment.ElementShield;
-import com.chinaex123.elemental_conflux.common.init.ModAttachments;
+import com.chinaex123.elemental_conflux.common.init.ECAttachments;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -24,7 +24,7 @@ public final class ElementShieldRenderer {
     @SubscribeEvent
     public static void onRenderLivingPost(RenderLivingEvent.Post<?, ?> event) {
         LivingEntity entity = event.getEntity();
-        ElementShield shield = entity.getExistingDataOrNull(ModAttachments.ELEMENT_SHIELD);
+        ElementShield shield = entity.getExistingDataOrNull(ECAttachments.ELEMENT_SHIELD);
         if (shield == null || !shield.isActive() || shield.getElement() == null) return;
 
         float height = entity.getBbHeight();

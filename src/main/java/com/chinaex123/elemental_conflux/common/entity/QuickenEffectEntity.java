@@ -1,7 +1,7 @@
 package com.chinaex123.elemental_conflux.common.entity;
 
 import com.chinaex123.elemental_conflux.api.ElementReactions;
-import com.chinaex123.elemental_conflux.common.init.ModEntities;
+import com.chinaex123.elemental_conflux.common.init.ECEntities;
 import com.chinaex123.elemental_conflux.common.reaction.ReactionState;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -36,7 +36,7 @@ public final class QuickenEffectEntity extends Entity {
     }
 
     public QuickenEffectEntity(Level level, LivingEntity target, int lifetimeTicks) {
-        this(ModEntities.QUICKEN_EFFECT.get(), level);
+        this(ECEntities.QUICKEN_EFFECT.get(), level);
         this.target = target;
         this.targetUuid = target.getUUID();
         setLifetime(Math.max(1, lifetimeTicks));

@@ -1,6 +1,6 @@
 package com.chinaex123.elemental_conflux.common.entity;
 
-import com.chinaex123.elemental_conflux.common.init.ModEntities;
+import com.chinaex123.elemental_conflux.common.init.ECEntities;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -50,7 +50,7 @@ public final class FrozenIceEntity extends Entity {
     }
 
     public FrozenIceEntity(Level level, LivingEntity target, int maxLifetimeTicks) {
-        this(ModEntities.FROZEN_ICE.get(), level);
+        this(ECEntities.FROZEN_ICE.get(), level);
         this.maxLifetimeTicks = Math.max(1, maxLifetimeTicks);
         setTarget(target);
     }
